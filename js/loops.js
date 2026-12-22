@@ -22,7 +22,7 @@ function fire(s,t){
  if(mode==='ableton'){
   if(s%16===0){let c=false;trk.forEach(k=>{if(k.q!=null){k.play=k.q;k.q=null;c=true}});if(c)setTimeout(()=>{if(mode==='ableton')live()},Math.max(0,(t-now())*1000))}
   trk.forEach((k,i)=>{const c=k.play>=0&&k.clips[k.play];if(c)c.ev.forEach(e=>e.s===s&&playEv(e,t,.8,cfg.chL[i]))});return}
- if(mode==='critters'){
+ if(mode==='pulse'){
   const b=s%16;if(b%4===0&&ac){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=b?900:1300;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.05)}
   LES.forEach((l,i)=>{if(!l.st.includes(b))return;const w=Math.max(0,(t-now())*1000);
    if(i<cr.k){drum(l.p,t,.7);setTimeout(()=>{cr.j[l.p]=1},w)}

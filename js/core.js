@@ -2,18 +2,17 @@
 const VERSION='0.2.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
-const DARK='#221a26';
+const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';
 const M=[
-{id:'koi',name:'Koi Pond',sub:'Read notes',g:'#0b6871',ink:'#fff',acc:'#ff7a55'},
-{id:'garden',name:'Song Garden',sub:'Learn songs',g:'#ffc9c4',ink:'#4a1030',acc:'#ff8fb0'},
-{id:'critters',name:'Beat Critters',sub:'Drum pads',g:'#ffcb1f',ink:DARK,acc:'#ff6b4a'},
-{id:'vinyl',name:'Loop Vinyl',sub:'Make loops',g:'#f4553a',ink:'#fff',acc:'#ffd23e'},
-{id:'creature',name:'Sound Creature',sub:'Know your KeyLab',g:'#2a45e0',ink:'#fff',acc:'#ffa3cf'},
-{id:'ableton',name:'Ableton Studio',sub:'Learn Live Lite',g:'#dcdcd6',ink:'#1d1d1d',acc:'#ff9f2e'}];
+{id:'koi',name:'Koi Pond',sub:'Read notes',g:'#0e2829',acc:'#dd7452'},
+{id:'garden',name:'Song Garden',sub:'Learn songs',g:'#271a2b',acc:'#dba3aa'},
+{id:'pulse',name:'Pulse',sub:'Drum pads',g:'#1e1b1a',acc:'#dcb473'},
+{id:'vinyl',name:'Loop Vinyl',sub:'Make loops',g:'#35141a',acc:'#dcb473'},
+{id:'sculpture',name:'Sound Sculpture',sub:'Know your KeyLab',g:'#151a2e',acc:'#aab6ea'},
+{id:'ableton',name:'Ableton Studio',sub:'Learn Live Lite',g:'#20262a',acc:'#93bcc0'}];
 const PADS=['Kick','Snare','Hat','Open hat','Clap','Rim','Low tom','High tom','Shaker','Cowbell','Crash','Zap'];
-const PC=['#ff6b4a','#5aa9ff','#ff9ed2','#7fd6b8','#c79bff','#ffa62b','#ff6b4a','#5aa9ff','#ff9ed2','#7fd6b8','#c79bff','#ffa62b'];
-const LC=['#ffd23e','#7fd6ff','#ff9ed2','#9be8b4','#c9a6ff','#ffffff'];
-let mode='koi',prev=null,wipe=1,wx=0,wy=0,W=0,H=0,T=0,time=0,demo=false,start=innerWidth<700?60:48,whites=15;
+const LC=['#dcb473','#93bcc0','#d1919c','#aebf93','#aea2cf','#ece5d8'],PC=[...LC,...LC];
+let mode='koi',prev=null,wipe=1,W=0,H=0,T=0,time=0,demo=false,start=innerWidth<700?60:48,whites=15;
 
 const P={tone:.7,space:.3,echo:.1,wobble:.05};
 

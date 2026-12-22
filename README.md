@@ -6,15 +6,15 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 
 **[Open the app](https://iiogurt.github.io/piano-play/)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-![Song Garden, Koi Pond, Loop Vinyl and Beat Critters](docs/scenes.jpg)
+![Song Garden, Koi Pond, Loop Vinyl and Sound Sculpture](docs/scenes.jpg)
 
 | Scene | What you learn |
 |---|---|
 | Koi Pond | Reading notes in treble and bass clef |
 | Song Garden | Songs, one note at a time |
-| Beat Critters | Rhythm on the drum pads |
+| Pulse | Rhythm on the drum pads |
 | Loop Vinyl | Recording and layering loops |
-| Sound Creature | What the knobs, faders and pads do |
+| Sound Sculpture | What the knobs, faders and pads do |
 | Ableton Studio | First steps in Ableton Live |
 
 ## Run it

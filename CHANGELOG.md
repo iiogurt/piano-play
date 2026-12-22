@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- A new, quieter look: black lacquer and ivory, engraved-style lettering, deep colours, fine lines and slower motion
+- Beat Critters is now Pulse, and Sound Creature is now Sound Sculpture. The lessons are the same.
+
 ## [0.2.0] - 2026-12-22
 
 The first working app. Tested with a simulated controller, not yet with a real KeyLab, Ableton Live or Arturia plugins.
