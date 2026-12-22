@@ -26,4 +26,4 @@ npm version minor -m "Release %s"
 git push --follow-tags
 ```
 
-The first command updates the version in the app and dates the changelog. The tag then runs the tests and creates the GitHub release with its notes and a ZIP. Pushing `main` updates the website.
+The first command updates the version in the app and dates the changelog. The tag then runs the tests and creates the GitHub release with its notes and a ZIP. You can also start it from the Actions tab: choose **Release**, then **Run workflow**. Pushing `main` updates the website.

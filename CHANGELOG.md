@@ -29,5 +29,5 @@ The first working app. Tested with a simulated controller, not yet with a real K
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
 [Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/iiogurt/piano-play/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/iiogurt/piano-play/releases/tag/v0.1.0
+[0.2.0]: https://github.com/iiogurt/piano-play/compare/9cfe2e4...v0.2.0
+[0.1.0]: https://github.com/iiogurt/piano-play/tree/9cfe2e4
