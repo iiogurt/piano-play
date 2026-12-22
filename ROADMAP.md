@@ -9,7 +9,6 @@ What is planned, in order. Versions may change as the app gets used. Finished wo
 
 ## Later
 
-- [ ] Sharps, flats and key signatures in Koi Pond
 - [ ] Songs with a steady beat, in Song Garden
 - [ ] More drum patterns in Pulse
 - [ ] Triplets and swing in imported songs

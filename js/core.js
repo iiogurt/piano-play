@@ -1,5 +1,5 @@
 "use strict";
-const VERSION='0.10.0';
+const VERSION='0.11.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
 const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';

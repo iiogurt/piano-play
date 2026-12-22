@@ -1,4 +1,5 @@
 "use strict";
+koiFill();
 /* modes */
 const DR={tonight:dTonight,score:dScore,koi:dKoi,garden:dGarden,pulse:dCrit,vinyl:dVinyl,build:dBuild,free:dFree,shelf:dShelf,echo:dEcho,touch:dTouch,match:dMatch,sculpture:dCre,ableton:dLive};
 const TT={tonight:'An evening at the piano',score:'See what you played',koi:'Read each note as it arrives',garden:'A song, note by note',pulse:'Find the pulse',vinyl:'Layer a loop',build:'Build your own band',free:'Improvise over your record',echo:'Play back what you hear',touch:'Follow the line with your fingers',match:'Find the hidden sound',shelf:'Your records',sculpture:'See what every control does',ableton:'First steps in Live'};

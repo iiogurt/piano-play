@@ -11,7 +11,7 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 | Scene | What you learn |
 |---|---|
 | Tonight | A short session chosen for you, ending with a new record |
-| Koi Pond | Reading notes in treble and bass clef |
+| Koi Pond | Reading notes in treble and bass clef, then sharps, flats and key signatures |
 | Song Garden | Songs, one note at a time |
 | Pulse | Rhythm on the drum pads |
 | Echo | Playing back what you hear |

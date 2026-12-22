@@ -15,26 +15,53 @@ const grow=p=>1-Math.pow(1-clamp(p,0,1),3);
 
 /* koi */
 const LV=[{t:'Five notes',tr:[60,62,64,65,67],ba:[]},{t:'Treble clef',tr:[60,62,64,65,67,69,71,72,74,76,77],ba:[]},{t:'Bass clef',tr:[],ba:[43,45,47,48,50,52,53,55,57,59,60]},{t:'Both clefs',tr:[60,62,64,65,67,69,71,72,74,76,77],ba:[43,45,47,48,50,52,53,55,57,59]}];
+/* later levels: signs beside the notes, then key signatures. A new level goes at the end, because the choice is saved by number */
+LV.push({t:'Sharps',cl:'t',al:[1]},{t:'Flats',cl:'t',al:[-1]},{t:'Bass, sharps and flats',cl:'b',al:[1,-1]},{t:'Keys with one sharp or flat',cl:'tb',ks:[7,5]},{t:'Keys with up to three',cl:'tb',ks:[7,5,2,10,9,3]},{t:'Keys with surprises',cl:'tb',ks:[7,5,2,10,9,3],odd:true});
 if(!LV[cfg.koi])cfg.koi=0;
-const koi={q:[],gone:[],rip:[],streak:0,miss:0,names:false,sh:0,t:performance.now()};
+const koi={q:[],gone:[],rip:[],streak:0,miss:0,names:false,sh:0,t:performance.now(),key:null,n:0,kl:1};
+/* letters count upward, so C4 is 35: the staves here run from C4 to F5 and from G2 to B3 */
+const KP={t:[35,45],b:[25,34]},SIGN={'-1':'♭',0:'♮',1:'♯'},NUM=['no','one','two','three'];
+const letter=p=>'CDEFGAB'[p%7],kname=f=>letter(f.p)+(f.a?SIGN[f.a]:''),semi=(p,a)=>Math.floor(p/7)*12+NP[p%7]+a;
+/* a black key is called what the note on the page would call it */
+const kplayed=(n,f)=>{const d=f.a||koi.key?.n||0,q=NP.indexOf(pc(n));return q>=0?letter(q):d<0?letter(NP.indexOf(pc(n+1)))+'♭':letter(NP.indexOf(pc(n-1)))+'♯'};
+const skey=f=>f.k+f.n+(f.a>0?'s':f.a<0?'f':'');
 /* notes you miss or find slowly come up more often */
-const need=(n,k)=>{const s=cfg.stat[k+n];return s?1+4*s.m/(s.r+s.m)+clamp(s.ms/2500,0,2):2};
+const need=k=>{const s=cfg.stat[k];return s?1+4*s.m/(s.r+s.m)+clamp(s.ms/2500,0,2):2};
+function koiPool(){
+ const l=LV[cfg.koi],o=[],add=(k,p,a,w=1)=>o.push({k,p,a,n:semi(p,a),w}),black=(p,a)=>!NP.includes(pc(semi(p,a)));
+ if(l.tr){for(const k of['t','b'])l[k==='t'?'tr':'ba'].forEach(n=>add(k,dia(n),0));return o}
+ for(const k of l.cl)for(let p=KP[k][0];p<=KP[k][1];p++){
+  if(l.al){add(k,p,0);l.al.forEach(a=>black(p,a)&&add(k,p,a,1.6/l.al.length));continue}
+  const a=koi.key.alt[p%7],d=Math.sign(koi.key.n);add(k,p,a,a?2:1);if(l.odd&&(a||black(p,d)))add(k,p,a?0:d,a?1.2:.5)}
+ return o}
 function addK(){
- const l=LV[cfg.koi],pool=[...l.tr.map(n=>[n,'t']),...l.ba.map(n=>[n,'b'])].filter(([n])=>n!==koi.q[koi.q.length-1]?.n),w=pool.map(([n,k])=>need(n,k));
- let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(x-=w[i])>0)i++;
- koi.q.push({n:pool[i][0],k:pool[i][1],x:null,p:Math.random()*6,s:Math.floor(Math.random()*3)})}
-function koiFill(){koi.q=[];koi.miss=0;koi.streak=0;koi.t=performance.now();while(koi.q.length<6)addK()}
-koiFill();
+ const last=koi.q[koi.q.length-1],pool=koiPool().filter(f=>f.n!==last?.n),w=pool.map(f=>f.w*need(skey(f)));
+ let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(x-=w[i])>0)i++;const{k,p,a,n}=pool[i];
+ /* a sign is written when the key does not already say so, or when a note in view on the same line said something else */
+ const sig=koi.key?koi.key.alt[p%7]:0,was=koi.q.filter(f=>f.p===p&&f.k===k).at(-1);
+ koi.q.push({k,p,a,n,sign:a!==sig||!!was&&was.a!==a,x:null,ph:Math.random()*6,s:Math.floor(Math.random()*3)})}
+/* keys come round in a shuffled order, so none stays away for long */
+function koiKey(){const l=LV[cfg.koi];if(l.ks){if(koi.bagOf!==l||!koi.bag.length){koi.bagOf=l;koi.bag=[...l.ks]}const o=koi.bag.filter(k=>k!==koi.key?.k),k=(o.length?o:koi.bag)[Math.floor(Math.random()*(o.length||koi.bag.length))];koi.bag=koi.bag.filter(x=>x!==k);koi.key=keySig(k)}else koi.key=null;koi.n=0;koi.kl=0;koi.q=[];while(koi.q.length<6)addK()}
+function koiFill(){koi.miss=0;koi.streak=0;koi.t=performance.now();koiKey()}
 const dia=n=>Math.floor(n/12)*7+[0,0,1,1,2,3,3,4,4,5,5,6][n%12];
-const weak=()=>Object.entries(cfg.stat).filter(([,s])=>s.m>1&&s.m/(s.r+s.m)>.25).sort((a,b)=>b[1].m-a[1].m).slice(0,3).map(([k])=>nm(+k.slice(1))+(Math.floor(k.slice(1)/12)-1));
-const koiSay=()=>{const w=weak();say('Each koi swims on a line or in a space. Play its note and it swims on.'+(w.length?` Worth practising: ${w.join(', ')}.`:''))};
-function koiHit(n){const f=koi.q[0],s=cfg.stat[f.k+f.n]??={r:0,m:0,ms:1500};
+const weak=()=>Object.entries(cfg.stat).filter(([,s])=>s.m>1&&s.m/(s.r+s.m)>.25).sort((a,b)=>b[1].m-a[1].m).slice(0,3).map(([k])=>{const n=parseInt(k.slice(1)),a=k.endsWith('s')?1:k.endsWith('f')?-1:0;return nm(n-a)+(a?SIGN[a]:'')+(Math.floor((n-a)/12)-1)});
+const keyTalk=()=>{const K=koi.key,m=Math.abs(K.n),ls=(K.n>0?SHP:FLT).slice(0,m).map(letter),t=letter(TON[K.k])+(K.alt[TON[K.k]]?SIGN[K.alt[TON[K.k]]]:'');return`${t} major has ${NUM[m]} ${K.n>0?'sharp':'flat'}${m>1?'s':''}: every ${ls.length>1?ls.slice(0,-1).join(', ')+' and '+ls.at(-1):ls[0]} is ${K.n>0?'raised':'lowered'} to the next key${LV[cfg.koi].odd?', unless a sign beside the note says otherwise':''}.`};
+const koiSay=()=>{const w=weak(),l=LV[cfg.koi];say((l.ks?keyTalk():l.al?({1:'A sharp, ♯, means the very next key to the right.','-1':'A flat, ♭, means the very next key to the left.'}[l.al.length>1?0:l.al[0]]||'A sharp, ♯, is the next key to the right, and a flat, ♭, the next to the left.')+' A natural, ♮, takes the sign away.':'Each koi swims on a line or in a space. Play its note and it swims on.')+(w.length?` Worth practising: ${w.join(', ')}.`:''))};
+/* say why a wrong key was wrong, when a sharp or flat is the reason */
+function koiWhy(n,f){
+ const L=letter(f.p),me=kname(f),w={1:'sharp','-1':'flat',0:'natural'}[f.a];
+ if(pc(n)===pc(f.n))return`Right letter, wrong octave. Try it ${n<f.n?'higher':'lower'}.`;
+ if(f.a&&pc(n)===pc(f.n-f.a))return f.sign?`That was ${L}. The ${w} sign makes it ${me}, the next key to the ${f.a>0?'right':'left'}.`:`That was ${L}. In this key every ${L} is ${w}, so play ${me}.`;
+ if(!f.a&&Math.abs(((n-f.n+18)%12)-6)===1&&!NP.includes(pc(n))&&(f.sign||koi.key||LV[cfg.koi].al))return f.sign?`That was ${kplayed(n,f)}. The natural sign, ♮, means plain ${L}.`:`That was ${kplayed(n,f)}. This ${L} has no sign, so it is the white key.`;
+ return`You played ${kplayed(n,f)}. Look at the koi's line and try again.`}
+function koiHit(n){const f=koi.q[0],s=cfg.stat[skey(f)]??={r:0,m:0,ms:1500};
  if(n===f.n){if(!demo){s.r++;s.ms=s.ms*.7+Math.min(8000,performance.now()-koi.t)*.3;koi.streak++;cfg.best=Math.max(cfg.best,koi.streak);saveCfg()}
-  koi.t=performance.now();koi.q.shift();koi.gone.push({...f,l:0});koi.rip.push({x:f.x,y:f.y,l:0});burst(f.x,f.y,'#dffaf4',16,330);addK();koi.miss=0;say(demo?`${nm(n)}.`:`${nm(n)}. ${koi.streak} in a row, best ${cfg.best}.`)}
- else{s.m++;saveCfg();koi.miss++;koi.streak=0;koi.sh=1;say(koi.miss>1?`This koi is ${nm(f.n)}${Math.floor(f.n/12)-1}. The key is lit for you.`:nm(n)===nm(f.n)?`Right letter, wrong octave. Try it ${n<f.n?'higher':'lower'}.`:`You played ${nm(n)}. Look at the koi's line and try again.`)}hint()}
+  koi.t=performance.now();koi.q.shift();koi.gone.push({...f,l:0});koi.rip.push({x:f.x,y:f.y,l:0});burst(f.x,f.y,'#dffaf4',16,330);koi.miss=0;
+  if(koi.key&&++koi.n===12){koiKey();say(`A new key. ${keyTalk()}`)}else{addK();say(demo?`${kname(f)}.`:`${kname(f)}. ${koi.streak} in a row, best ${cfg.best}.`)}}
+ else{if(!demo){s.m++;saveCfg()}koi.miss++;koi.streak=0;koi.sh=1;say(koi.miss>1?`This koi is ${kname(f)}${Math.floor(f.p/7)-1}. The key is lit for you.`:koiWhy(n,f))}hint()}
 /* a koi seen from above; (x,y) is where the note head would be */
 function fish(x,y,s,f,wag){
- const [body,mark,fin]=[['#f2ece1','#d4573a','#f2ece1'],['#d4573a','#f2ece1','#e58a6b'],['#f2ece1','#2a2527','#f2ece1']][f.s],ph=rm?0:time*2.6+f.p,N=18;
+ const [body,mark,fin]=[['#f2ece1','#d4573a','#f2ece1'],['#d4573a','#f2ece1','#e58a6b'],['#f2ece1','#2a2527','#f2ece1']][f.s],ph=rm?0:time*2.6+f.ph,N=18;
  const X=u=>-s*1.15+u*s*2.7,Y=u=>Math.sin(u*3.4-ph)*s*.24*u*u+wag*s*.08*u,half=u=>s*.47*Math.pow(Math.sin(Math.PI*(.13+.85*u)),.75)*(1-u*.62);
  c.save();c.translate(x,y);
  const tx=X(1),ty=Y(1),sw=Math.sin(3.6-ph)*s*.5;c.fillStyle=fin;
@@ -54,20 +81,22 @@ function lily(x,y,r,a,lotus){
 function dKoi(dt){
  fall([0,'#143638'],[.6,'#0e2829'],[1,'#0a1e20']);glow(W*.62,T*.4,W*.6,'#5f9a92',.28);
  c.strokeStyle='#8fc4b8';c.lineWidth=1;for(let i=0;i<9;i++){c.globalAlpha=.09;c.beginPath();const y=H*(.12+i*.105),w=W*(.18+i%3*.1),x=W*((i*.37)%1)-w/2+sway(.18,i)*50;c.moveTo(x,y);c.bezierCurveTo(x+w*.3,y-12-sway(.5,i)*8,x+w*.7,y+12,x+w,y-3);c.stroke()}c.globalAlpha=1;
- const rh=H-T,l=LV[cfg.koi],both=l.tr.length&&l.ba.length,sp=clamp(rh*(both?.056:.095),9,34),mid=both?{t:T+rh*.27,b:T+rh*.7}:{t:T+rh*.5,b:T+rh*.5};
- const yOf=f=>mid[f.k]-(dia(f.n)-dia(f.k==='t'?71:50))*sp/2,x0=(W>500?28:10)+sp*4.9;
+ const rh=H-T,l=LV[cfg.koi],has=k=>l.cl?l.cl.includes(k):(k==='t'?l.tr:l.ba).length>0,both=has('t')&&has('b'),signs=!l.tr,K=koi.key,ns=K?Math.abs(K.n):0,sp=clamp(rh*(both?.056:.095),9,34),mid=both?{t:T+rh*.27,b:T+rh*.7}:{t:T+rh*.5,b:T+rh*.5};
+ const yP=(k,p)=>mid[k]-(p-(k==='t'?41:29))*sp/2,yOf=f=>yP(f.k,f.p),left=W>500?28:10,x0=left+sp*(signs?6.6:4.9)+ns*sp*1.05;koi.kl=Math.min(1,koi.kl+dt*1.4);
+ const sign=(a,x,y)=>{c.font=`${sp*AZ}px "Noto Music",serif`;c.fillStyle=IVORY;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(SIGN[a],x,y)};
  lily(W*.8,H*1.04,Math.min(70,rh*.17),2);lily(W*.94,H*.99,Math.min(120,rh*.25),3.6+sway(.3)*.04,true);lily(W*.015,H*1.03,Math.min(90,rh*.2),5+sway(.25)*.04);
- for(const k of['t','b']){if(!(k==='t'?l.tr:l.ba).length)continue;const bot=mid[k]+sp*2;
+ for(const k of['t','b']){if(!has(k))continue;const bot=mid[k]+sp*2;
   c.strokeStyle='#d9ddcf';c.lineWidth=1.4;for(let i=0;i<5;i++){c.beginPath();for(let x=0;x<=W+20;x+=16){const y=bot-i*sp+sway(.9,x*.007+i*.4)*1.3;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
-  c.font=`${sp*4.4}px "Noto Music",serif`;c.fillStyle=IVORY;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(k==='t'?'𝄞':'𝄢',W>500?28:10,bot-sp*(k==='t'?.9:-.1))}
+  c.font=`${sp*4.4}px "Noto Music",serif`;c.fillStyle=IVORY;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(k==='t'?'𝄞':'𝄢',W>500?28:10,bot-sp*(k==='t'?.9:-.1));
+  c.globalAlpha=grow(koi.kl);for(let q=0;q<ns;q++)sign(Math.sign(K.n),left+sp*(3.9+q*1.05),yP(k,(K.n>0?SHP:FLT)[q]-(k==='t'?0:14)));c.globalAlpha=1}
  koi.sh=Math.max(0,koi.sh-dt*3);
  glow(x0,yOf(koi.q[0]),sp*3.4,'#f2ece1',.2+sway(1.4)*.04);
- koi.q.forEach((f,i)=>{const tx=x0+i*Math.max(sp*4.2,W*.13);f.x=f.x==null?tx+(rm?0:W*.5):ease(f.x,tx,dt,3);f.y=yOf(f);
-  const x=f.x+(i?0:Math.sin(koi.sh*14)*koi.sh*5),wag=sway(5,f.p),s=sp*.98;
+ koi.q.forEach((f,i)=>{const tx=x0+i*Math.max(sp*(signs?5.9:4.2),W*.13);f.x=f.x==null?tx+(rm?0:W*.5):ease(f.x,tx,dt,3);f.y=yOf(f);
+  const x=f.x+(i?0:Math.sin(koi.sh*14)*koi.sh*5),wag=sway(5,f.ph),s=sp*.98;
   ell(x+sp*.7,f.y+sp*.95,s*1.2,s*.34,'#06161766');
-  if(f.n===60){c.lineWidth=1.4;c.strokeStyle='#d9ddcf';c.beginPath();c.moveTo(x-sp*1.5,f.y);c.lineTo(x+sp*1.5,f.y);c.stroke()}
-  const up=dia(f.n)<dia(f.k==='t'?71:50),sx=x+(up?s*.86:-s*.86);c.strokeStyle=IVORY;c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(sx,f.y);c.lineTo(sx,f.y+(up?-1:1)*sp*3.1);c.stroke();
-  fish(x,f.y,s,f,wag);if(koi.names||(i===0&&koi.miss>1))txt(nm(f.n),x,f.y+(up?sp*1.5:-sp*1.5),18,IVORY,'center',SERIF)});
+  if(f.p===35){c.lineWidth=1.4;c.strokeStyle='#d9ddcf';c.beginPath();c.moveTo(x-sp*1.5,f.y);c.lineTo(x+sp*1.5,f.y);c.stroke()}
+  if(f.sign)sign(f.a,x-sp*2.45,f.y);const up=f.p<(f.k==='t'?41:29),sx=x+(up?s*.86:-s*.86);c.strokeStyle=IVORY;c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(sx,f.y);c.lineTo(sx,f.y+(up?-1:1)*sp*3.1);c.stroke();
+  fish(x,f.y,s,f,wag);if(koi.names||(i===0&&koi.miss>1))txt(kname(f),x,f.y+(up?sp*1.5:-sp*1.5),18,IVORY,'center',SERIF)});
  koi.gone=koi.gone.filter(f=>(f.l+=dt*.75)<1);koi.gone.forEach(f=>{const p=f.l;c.save();c.globalAlpha=1-p*p;c.translate(f.x-p*p*sp*9,f.y-Math.sin(p*1.6)*rh*.16);c.rotate(.5*p);fish(0,0,sp*.98,f,Math.sin(p*18));c.restore()});
  koi.rip=koi.rip.filter(r=>(r.l+=dt*.5)<1);koi.rip.forEach(r=>{for(let i=0;i<4;i++){const p=r.l-i*.11;if(p>0){c.strokeStyle=`rgba(242,236,225,${(1-p)*.55})`;c.lineWidth=1.2;c.beginPath();c.ellipse(r.x,r.y,p*210,p*74,0,0,TAU);c.stroke()}}});
 }
