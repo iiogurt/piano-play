@@ -51,6 +51,7 @@ function fire(s,t,step){
  layers.forEach((l,i)=>{if(!l.mute)l.ev.forEach(e=>e.s===s&&playEv(e,t,l.v,cfg.chL[i]))});
 }
 function pump(){
+ if(ac)clockGap();
  if(!tr.on)return;if(now()-tr.t0-tr.step*SD>1)tr.step=Math.ceil((now()-tr.t0)/SD);
  while(tr.t0+tr.step*SD<now()+.12){const t=tr.t0+tr.step*SD;if(clocking())for(let i=0;i<6;i++)send([0xF8],t+i*SD/6);fire(tr.step%LEN,t,tr.step);tr.step++}
 }

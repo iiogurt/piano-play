@@ -15,6 +15,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - With a restored backup, "Only add what is missing" adds songs as well as records
 
+### Fixed
+
+- Loops sent to Ableton or Arturia keep an even beat when the computer is busy
+
 ## [0.9.0] - 2026-12-22
 
 ### Added

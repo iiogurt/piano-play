@@ -34,6 +34,10 @@ const T={
    return{first:l[0].d[0],last:l.at(-1).d[0],bass:on(3).length,chords:on(4).length,k:on(10).filter(x=>x.d[1]===36).map(x=>x.t),ck:(ck.at(-1)-ck[0])/(ck.length-1),ons:l.filter(x=>x.d[0]>>4===9).length,offs:l.filter(x=>x.d[0]>>4===8).length}});
   assert.equal(r.first,0xFA);assert.equal(r.last,0xFC);assert(r.bass>=8&&r.chords>=9);assert.equal(r.ons,r.offs);
   for(let i=1;i<8;i++)assert(Math.abs(r.k[i]-r.k[i-1]-625)<12,'kick gap '+(r.k[i]-r.k[i-1]));assert(Math.abs(r.ck-60000/96/24)<.3,'clock '+r.ck)},
+ async 'studio notes stay even when the audio clock stutters'(p){
+  await p.evaluate(async()=>{await connect();audio();const d=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'currentTime').get;Object.defineProperty(ac,'currentTime',{get(){return Math.floor(d.call(ac)/.045)*.045}});cfg.studio=true;setMode('vinyl')});await p.waitForTimeout(2200);
+  await p.evaluate(()=>{fk.iac.log.length=0;go(true)});await p.waitForTimeout(3600);
+  const g=await p.evaluate(()=>{go(false);const k=fk.iac.log.filter(x=>x.d[0]===0x99&&x.d[1]===36).map(x=>x.t);return k.slice(1).map((t,i)=>t-k[i]-625)});assert(g.length>=4&&g.every(x=>Math.abs(x)<8),'off by '+g.map(Math.round))},
  async 'keeps looping when another window is in front'(p){
   await p.evaluate(async()=>{await connect();cfg.studio=true;setMode('vinyl');go(true);window.requestAnimationFrame=()=>0;const s=setInterval(()=>{},1e9);for(let i=0;i<=s;i++)clearInterval(i);fk.iac.log.length=0});
   await p.waitForTimeout(1500);assert(await p.evaluate(()=>fk.iac.log.length)>40)},
@@ -180,7 +184,7 @@ const T={
   await p.evaluate(()=>at_([0,8,20,28,31],s=>{const n=60+s%12;noteOn(n);setTimeout(()=>noteOff(n),60)}));await p.waitForFunction(()=>layers.length===1);assert.deepEqual(await p.evaluate(()=>layers[0].ev.map(e=>e.s)),[0,8,20,28,31]);
   await p.evaluate(()=>{setMode('build');bs.s=0;bsLoad(0);setBpm(120);bsPlay();at_(part().g.map(g=>g.s),s=>pad(part().g.find(g=>g.s===s).ev[0].n))});await p.waitForFunction(()=>bs.fb);assert.equal(await p.evaluate(()=>bs.fb),'On time');await p.waitForFunction(()=>bs.st==='pressed');
   // someone always late by the same amount is pointed to the check, once
-  assert.match(await p.evaluate(()=>{for(let i=0;i<16;i++)steady(.09);return document.querySelector('#toast').textContent}),/always about 90 ms late/);assert(await p.evaluate(()=>tm.told));
+  assert.match(await p.evaluate(()=>{tm.off=[];tm.told=false;for(let i=0;i<16;i++)steady(.09);return document.querySelector('#toast').textContent}),/always about 90 ms late/);assert(await p.evaluate(()=>tm.told));
   const b=await p.evaluate(()=>[cleanSettings({lag:.2,lagS:9}).lag,cleanSettings({lag:.2,lagS:9}).lagS]);assert.deepEqual(b,[.2,undefined])},
  async 'your own songs: import, learn, record, keep, remove'(p){
   const file=(name,b)=>p.setInputFiles('#im-file',{name,mimeType:'audio/midi',buffer:b});
@@ -272,6 +276,7 @@ const T={
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;const all=Object.entries(T).filter(([n])=>!process.argv[2]||n.includes(process.argv[2]));
  const run=async([n,f])=>{const x=await b.newContext({viewport:{width:1280,height:860}}),p=await x.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(8000);
   try{await p.addInitScript(fake);await p.goto(URL_);await f(p);assert.deepEqual(errs,[]);console.log('ok   '+n)}catch(e){bad++;console.log('FAIL '+n+'\n     '+String(e.message).slice(0,500),errs)}await x.close()};
- /* four at a time, and the next one starts as soon as one is done */
- await Promise.all([0,1,2,3].map(async()=>{while(all.length)await run(all.shift())}));
+ /* four at a time, and the next one starts as soon as one is done. Tests that play or measure in real time follow with fewer neighbours, so they measure the app and not a busy machine */
+ const exact=([n])=>/in time|clock stutters|^timing:|^build a song|^records and|^a session|songs: import/.test(n),lanes=(k,q)=>Promise.all(Array.from({length:k},async()=>{while(q.length)await run(q.shift())}));
+ await lanes(4,all.filter(x=>!exact(x)));await lanes(2,all.filter(exact));
  await b.close();process.exit(bad?1:0)})();
