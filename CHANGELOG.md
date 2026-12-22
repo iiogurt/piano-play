@@ -4,6 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-22
+
+### Added
+
+- Check my timing, in Set up: tap along with a click, and the app allows for the delay of your speakers, headphones or studio instrument. Built-in and Studio sound are measured separately, and the result can be adjusted by hand
+- A hint when you are always early or late by the same amount, since that is usually the equipment
+
+### Changed
+
+- Lights, records and sheet music now move with what you hear, and recordings wait for the last notes when the delay is long
+
+### Fixed
+
+- At fast tempos, a note on the last step of a recording could be lost
+
 ## [0.8.0] - 2026-12-22
 
 ### Added
@@ -102,7 +117,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/iiogurt/piano-play/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/iiogurt/piano-play/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/iiogurt/piano-play/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/iiogurt/piano-play/compare/v0.5.0...v0.6.0

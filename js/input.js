@@ -6,7 +6,7 @@ const keyX=n=>kx[n]??W/2;
 /* the same note in an octave that is on screen */
 const onScreen=n=>[n,n+12,n-12,n+24,n-24].find(x=>x in kEl)??n;
 function noteOn(n,v=.75,auto){
- if(n<21||n>108)return;audio();if(!auto)stopDemo();if(held[n])noteOff(n);
+ if(n<21||n>108)return;if(tm.on)return tmTap();audio();if(!auto)stopDemo();if(held[n])noteOff(n);
  const inst=$('#inst').value,h={t:now(),n,inst,auto:!!auto};hist.push(h);if(hist.length>400)hist.shift();
  held[n]={v:voice(n,v,now(),inst),h};kEl[n]?.classList.add('on');
  burst(keyX(n),H-4,M.find(m=>m.id===mode).acc);
@@ -14,7 +14,7 @@ function noteOn(n,v=.75,auto){
 }
 function noteOff(n){const h=held[n];if(!h)return;if(sus&&!studio())pend.push(h.v);else h.v.stop();h.h.d=now()-h.h.t;delete held[n];kEl[n]?.classList.remove('on')}
 function pad(i,v=.8,auto){
- audio();if(!auto)stopDemo();drum(i,now(),.4+v*.6,true);hist.push({t:now(),n:i,drum:true,d:.05});
+ if(tm.on)return tmTap();audio();if(!auto)stopDemo();drum(i,now(),.4+v*.6,true);hist.push({t:now(),n:i,drum:true,d:.05});
  const b=$('#pads').children[i];b.classList.add('on');setTimeout(()=>b.classList.remove('on'),110);
  cr.j[i]=1;if(mode==='pulse')critHit(i);if(mode==='sculpture')crePad(i);if(mode==='build')bsHit(i,v,true);
 }
@@ -58,7 +58,7 @@ const catchIt=()=>{
  const L=hist[hist.length-1];if(!L)return toast('Play a few notes first, then capture them.');
  const a=L.t-LOOP+SD/2,first=hist.find(h=>h.t>=a),ev=collect(a,L.t+.01,tr.on?tr.t0:first.t);
  if(addLayer(ev)){hist=[];toast(`Captured ${ev.length} ${ev.length===1?'note':'notes'}. ${held_?'They will be on tonight’s record.':'Find them on Loop Vinyl.'}`)}};
-let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+let tt;function toast(s,ms=2600){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
 const say=s=>{$('#line').textContent=s};
 const lit=e=>{const k=kEl[onScreen(e.n)];k?.classList.add('hint');k?.classList.toggle('left',e.hand==='l')};
 function hint(){for(const k in kEl)kEl[k].classList.remove('hint','fit','tone','left');fp.sig='';let n=null;if(mode==='koi'&&(koi.miss>1||koi.names))n=koi.q[0]?.n;if(mode==='koi')reveal(koi.q[0]?.n);if(mode==='garden'){n=SONGS[gd.s].n[gd.i]?.[0];reveal(n)}if(mode==='echo')n=ecHint();document.querySelectorAll('#knobs label').forEach((l,i)=>l.classList.toggle('want',mode==='match'&&mt.k.includes(Object.keys(P)[i])));if(mode==='score')scHint().forEach(e=>{if(!e.hand)reveal(e.n);lit(e)});if(mode==='build')bsOpen().forEach(lit);if(n&&kEl[n])kEl[n].classList.add('hint');

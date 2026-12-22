@@ -160,6 +160,22 @@ const T={
   assert.deepEqual(await p.evaluate(()=>{layers=[{name:'Loop 1',v:1,ev:[60,64,67].map(n=>E(0,n,8))},{name:'Loop 2',v:1,ev:[E(0,74,4),E(4,72,4)]},{name:'Loop 3',v:1,ev:[E(0,40,8)]},{name:'D',v:1,ev:beat()}];const a=scPair();layers=layers.slice(1,2);const b=scPair();cfg.build={'Ode to Joy':3};cfg.nights={n:1,count:{pulse:1}};sesPlan();return[a,b,ses.steps[2].why,ses.steps[2].p]}),[[2,1],null,'Ode to Joy with both hands',4]);
   await p.evaluate(()=>{sesStart();ses.k=2;sesGo()});assert.equal(await p.evaluate(()=>bs.p),4);await p.evaluate(()=>sesNext());await p.evaluate(()=>setMode('build'));assert.equal(await p.evaluate(()=>bs.p),3);
   await p.click('#bboth');await p.click('#demo');await p.waitForTimeout(1300);assert(await p.evaluate(()=>bs.p===4&&bs.i>0));await p.click('#demo');assert(await p.evaluate(()=>bs.p===4&&bs.i===0))},
+ async 'timing: measures a delay, refuses uneven taps, keeps studio apart'(p){
+  await p.evaluate(()=>{window.tapAt=f=>new Promise(r=>{let i=0;const g=()=>{while(heard()+extra()>=tm.t0+i*tm.per+f(i)){fk.tx(i%2?0x90:0x99,i%2?60:36,90);i++}if(tm.st==='tap')setTimeout(g,3);else r()};g()});connect()});
+  await p.click('#setb');assert.match(await p.textContent('#tm-sum'),/Bluetooth/);await p.click('#tm-go');await p.click('#tm-main');await p.evaluate(()=>tapAt(()=>.24));
+  assert.match(await p.textContent('#tm-ask'),/about 2[345]\d ms late/);assert(Math.abs(await p.evaluate(()=>cfg.lag)-.245)<.02);assert.equal(await p.evaluate(()=>hist.length),0);
+  await p.evaluate(()=>{tm.t0=now()-.24-(ac.outputLatency||0)});await p.keyboard.press('Space');assert.equal(await p.textContent('#tm-note'),'On time.');assert.equal(await p.evaluate(()=>tm.st),'done');
+  await p.click('#tm-main');await p.evaluate(()=>tapAt(i=>[0,.3,.1,.42][i%4]));assert.match(await p.textContent('#tm-ask'),/too far apart/);assert(await p.evaluate(()=>cfg.lag>.2));
+  await p.click('#tm-x');await p.evaluate(()=>{cfg.studio=true;ports()});assert.equal(await p.evaluate(()=>extra()),0);await p.evaluate(()=>tmOpen());await p.evaluate(()=>{tm.st='done';tmShow()});await p.fill('#tm-ms','80');assert.deepEqual(await p.evaluate(()=>[cfg.lagS,extra(),cfg.lag>.2]),[.08,.08,true]);
+  await p.click('#tm-zero');assert.equal(await p.evaluate(()=>extra()),0);await p.click('#tm-x');await p.evaluate(()=>noteOn(60));assert.equal(await p.evaluate(()=>hist.length),1)},
+ async 'timing: a delay is allowed for in lessons and recordings'(p){
+  await p.evaluate(()=>{cfg.lag=.25;setMode('vinyl');setBpm(150);layers=[];window.at_=(ss,hit)=>{const q=[...ss],f=()=>{while(q.length&&heard()>=tr.t0+q[0]*SD)hit(q.shift());if(q.length)setTimeout(f,3)};f()}});await p.click('#rec');
+  // the last note is still to come when the next round starts
+  await p.evaluate(()=>at_([0,8,20,28,31],s=>{const n=60+s%12;noteOn(n);setTimeout(()=>noteOff(n),60)}));await p.waitForFunction(()=>layers.length===1);assert.deepEqual(await p.evaluate(()=>layers[0].ev.map(e=>e.s)),[0,8,20,28,31]);
+  await p.evaluate(()=>{setMode('build');bs.s=0;bsLoad(0);setBpm(120);bsPlay();at_(part().g.map(g=>g.s),s=>pad(part().g.find(g=>g.s===s).ev[0].n))});await p.waitForFunction(()=>bs.fb);assert.equal(await p.evaluate(()=>bs.fb),'On time');await p.waitForFunction(()=>bs.st==='pressed');
+  // someone always late by the same amount is pointed to the check, once
+  assert.match(await p.evaluate(()=>{for(let i=0;i<16;i++)steady(.09);return document.querySelector('#toast').textContent}),/always about 90 ms late/);assert(await p.evaluate(()=>tm.told));
+  const b=await p.evaluate(()=>[cleanSettings({lag:.2,lagS:9}).lag,cleanSettings({lag:.2,lagS:9}).lagS]);assert.deepEqual(b,[.2,undefined])},
  async 'moving between songs of different lengths, with a light for every pad'(p){
   for(const i of[7,4,2]){await p.evaluate(i=>{bs.s=i;bsLoad(0);swap({layers:[0,1,2,3].map(bsRing),bpm:80,len:song().len});setMode('score')},i);await p.waitForTimeout(650);await p.evaluate(i=>{bs.s=i===4?7:4;setMode('build')},i);await p.waitForTimeout(500)}
   // every pad a song uses has a place for its light

@@ -19,11 +19,15 @@ let hist=[],rec=null;
 const deck=()=>mode==='build'?bs.rings:mode==='shelf'?picked()?.layers||[]:layers;
 function click(t,hi){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?1300:900;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.05)}
 function go(on,lead=0){audio();if(on===tr.on)return;if(on){tr.t0=now()+.1+lead*SD;tr.end=null}else tr.end=now();tr.on=on;for(let i=0;on&&i<lead;i+=4)click(now()+.1+i*SD,i%barOf(LEN)===0);tr.step=0;if(!on)rec=null;if(clocking())send([on?0xFA:0xFC],on?tr.t0-.005:now());ctl();if(mode==='shelf')shMark()}
-const phase=()=>tr.on?Math.max(0,(now()-tr.t0)/LOOP)%1:0;
+const phase=()=>tr.on?Math.max(0,(heard()-tr.t0)/LOOP)%1:0;
 const playEv=(e,t,v,ch)=>e.drum?drum(e.n,t,v):voice(e.n,.7,t,e.inst,e.d*SD,v,ch);
-const heard=()=>now()-(ac?.outputLatency||0);
+/* what you hear left the app a little while ago: the browser knows part of the delay, and Check my timing measures the rest, separately for Studio sound */
+const extra=()=>studio()?cfg.lagS:cfg.lag,heard=()=>now()-(ac?.outputLatency||0)-extra(),late=()=>now()-heard();
+/* with a long delay the end of a pass is still being played when the next one starts, so wait this many steps before taking it */
+const wait=()=>late()<.06?0:Math.ceil((late()+.15)/SD);
+const pass=(end,src)=>{const l=wait()?late():0,m=Math.min(.1,SD/2);return collect(end-LOOP-m+l,end-m+l,end-LOOP,src)};
 /* you play to what you hear, which leaves the speakers a little after it is scheduled */
-function collect(a,b,t0,src=hist){if(tr.on)t0+=now()-heard();return src.filter(h=>h.t>=a&&h.t<b).map(h=>({s:((Math.round((h.t-t0)/SD)%LEN)+LEN)%LEN,n:h.n,drum:h.drum,inst:h.inst,d:clamp(Math.round((h.d||.4)/SD*4)/4,.25,LEN)}))}
+function collect(a,b,t0,src=hist){if(tr.on)t0+=late();return src.filter(h=>h.t>=a&&h.t<b).map(h=>({s:((Math.round((h.t-t0)/SD)%LEN)+LEN)%LEN,n:h.n,drum:h.drum,inst:h.inst,d:clamp(Math.round((h.d||.4)/SD*4)/4,.25,LEN)}))}
 function addLayer(ev,name,from=LEN){
  if(from>cfg.len){toast('This loop is longer than your record. Choose Make it longer under More first.');return false}
  if(barOf(from)!==barOf(cfg.len)||cfg.len%from){toast(barOf(cfg.len)===12?'Your record has three beats to a bar, and this has four. Start a new record under More first.':'This does not fit the length of your record. Start a new record under More first.');return false}
@@ -41,9 +45,9 @@ function fire(s,t,step){
   LES.forEach((l,i)=>{if(!l.st.includes(b))return;const w=Math.max(0,(t-now())*1000);
    if(i<cr.k){drum(l.p,t,.7);setTimeout(()=>{cr.j[l.p]=1},w)}
    else if(i===cr.k&&demo)setTimeout(()=>pad(l.p,.8,true),w)});return}
- if(s===0&&rec){if(rec.on){const ev=collect(rec.t-.1,rec.t+LOOP-.1,rec.t);rec=null;if(ev.length)addLayer(ev)&&say('Pressed onto the record. Record another layer, or change its volume with a fader.');else say('That pass was silent. Press Record and play when the needle comes round.');ctl()}
+ if(rec&&(rec.on?s===wait()&&t>rec.t+LOOP-SD/2:s===0)){if(rec.on){const ev=pass(rec.t+LOOP);rec=null;if(ev.length)addLayer(ev)&&say('Pressed onto the record. Record another layer, or change its volume with a fader.');else say('That pass was silent. Press Record and play when the needle comes round.');ctl()}
   else{rec={on:true,t};say('Recording. Play until the record comes round.');ctl()}}
- if(held_&&s===0&&step>0)sesTake(t);
+ if(held_&&s===wait()&&step>=LEN)sesTake(t-s*SD);
  layers.forEach((l,i)=>{if(!l.mute)l.ev.forEach(e=>e.s===s&&playEv(e,t,l.v,cfg.chL[i]))});
 }
 function pump(){

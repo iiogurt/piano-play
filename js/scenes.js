@@ -113,7 +113,7 @@ const LES=[{p:0,st:[0,4,8,12],t:'Kick on every beat'},{p:1,st:[4,12],t:'Snare on
 const cr={k:0,hits:new Set(),j:Array(12).fill(0),fb:'',fl:0};
 const crSay=()=>say(cr.k>2?'That is a complete beat. Keep it for your record.':`${tr.on?'':'Press Start, then '}${tr.on?LES[cr.k].t:LES[cr.k].t.toLowerCase()}. Play the outlined pad as the line meets a ring.`);
 function critHit(i){const l=LES[cr.k];if(!l||l.p!==i||!tr.on)return;
- const pos=((heard()-tr.t0)/SD%16+16)%16;let b=null,bd=99;l.st.forEach(s=>{let d=pos-s;if(d>8)d-=16;if(d<-8)d+=16;if(Math.abs(d)<Math.abs(bd)){bd=d;b=s}});const ms=bd*SD*1000;
+ const pos=((heard()-tr.t0)/SD%16+16)%16;let b=null,bd=99;l.st.forEach(s=>{let d=pos-s;if(d>8)d-=16;if(d<-8)d+=16;if(Math.abs(d)<Math.abs(bd)){bd=d;b=s}});const ms=bd*SD*1000;if(Math.abs(ms)<170)steady(ms/1000);
  cr.fl=1;cr.fb=Math.abs(ms)<50?'On time':ms<0?'A bit early':'A bit late';if(Math.abs(ms)>150)return;
  cr.hits.add(b);if(cr.hits.size===l.st.length){cr.k++;cr.hits=new Set();crSay();hint();ctl()}}
 /* one drum head from above: fine rings that travel outward when it is played */

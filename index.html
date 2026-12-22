@@ -53,6 +53,9 @@
 <details><summary>One-time setup on your Mac</summary><ol><li>Open Audio MIDI Setup (press Command and Space, then type its name).</li><li>In the Window menu choose Show MIDI Studio, then double-click IAC Driver.</li><li>Tick Device is online and close the window.</li><li>Come back here, press Connect KeyLab, then choose the IAC Driver under Send to.</li></ol></details>
 <details><summary>Play through Analog Lab, Pigments or Pure SUB</summary><ol><li>Open the instrument as its own app.</li><li>Open its Audio MIDI Settings and tick only IAC Driver under MIDI devices. Leave the KeyLab unticked.</li><li>Press Send a test note above.</li></ol><p>One open instrument receives every channel, so loop layers will share its sound. For a different sound on each layer, use Ableton.</p></details>
 <details><summary>Play through Ableton Live</summary><ol><li>In Live's Settings, open Link, Tempo &amp; MIDI.</li><li>For the IAC Driver input turn on Track, and Sync if Live should follow this app's tempo. For the KeyLab input turn Track off.</li><li>Make a MIDI track and drag an Arturia plugin onto it.</li><li>Set MIDI From to IAC Driver and pick a channel: 1 for your playing, 10 for drums, 2 to 7 for the loop layers.</li><li>Set Monitor to In, so the track always sounds.</li></ol><p>Live Lite has 8 tracks, which is enough for your playing, drums and six layers.</p></details>
+<h3>Timing</h3>
+<p id="tm-sum"></p>
+<div class="row"><button id="tm-go">Check my timing</button></div>
 <h3>Your music and progress</h3>
 <p id="bk-sum"></p>
 <div class="row"><button id="bk-save">Save a backup</button><button class="soft" id="bk-open">Restore from a backup</button><button class="soft" id="bk-undo" hidden>Undo the last restore</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
@@ -69,6 +72,15 @@
 <textarea id="ck-rep" readonly hidden aria-label="Report"></textarea>
 <div class="row"><button id="ck-main" hidden></button><button class="soft" id="ck-skip"></button><button class="soft" id="ck-x">Close</button></div>
 </dialog>
+<dialog id="tim" aria-labelledby="tm-h">
+<h2 id="tm-h">Timing</h2>
+<p id="tm-ask" role="status"></p>
+<div id="tm-dots" aria-hidden="true"></div>
+<div id="tm-strip" aria-hidden="true" hidden><b></b><span></span></div>
+<p id="tm-note" role="status"></p>
+<div class="row" id="tm-fine" hidden><label>Adjust by hand <input type="range" id="tm-ms" min="-100" max="500" step="5"></label><output id="tm-out" for="tm-ms"></output></div>
+<div class="row"><button id="tm-main">Start the click</button><button class="soft" id="tm-tap" hidden>Tap here</button><button class="soft" id="tm-zero" hidden>Set to zero</button><button class="soft" id="tm-x">Close</button></div>
+</dialog>
 <script src="js/core.js"></script>
 <script src="js/midi.js"></script>
 <script src="js/audio.js"></script>
@@ -80,6 +92,7 @@
 <script src="js/evening.js"></script>
 <script src="js/app.js"></script>
 <script src="js/care.js"></script>
+<script src="js/timing.js"></script>
 <script src="js/setup.js"></script>
 </body>
 </html>

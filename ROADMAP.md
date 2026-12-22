@@ -6,7 +6,6 @@ What is planned, in order. Versions may change as the app gets used. Finished wo
 
 - [ ] Run the KeyLab check on a real KeyLab 88 mk3, and fix what it finds
 - [ ] Confirm Studio sound with Analog Lab, Pigments and Ableton Live Lite
-- [ ] Timing calibration, so "early" and "late" are right for your speakers
 
 ## Later
 
