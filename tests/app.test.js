@@ -1,4 +1,10 @@
 // Drives the app in Chromium with a simulated KeyLab and IAC port.  Run: node tests/app.test.js
+/* a small MIDI file: times and lengths in sixteenth notes */
+const midi=(trs,{bpm=120,sig=[4,4],sigs}={})=>{
+ const v=n=>{const o=[n&127];while(n>>=7)o.unshift(n&127|128);return o},ch=(id,d)=>[...Buffer.from(id),d.length>>>24,d.length>>16&255,d.length>>8&255,d.length&255,...d],us=Math.round(6e7/bpm);
+ const T=(ev)=>{ev.sort((a,b)=>a[0]-b[0]||a[2]-b[2]);let t=0;const o=[];for(const[at,b]of ev){o.push(...v(Math.round((at-t)*120)),...b);t=t+Math.round((at-t)*120)/120}return[...o,0,255,47,0]};
+ const head=T([[0,[255,81,3,us>>16&255,us>>8&255,us&255],0],...(sigs||[[0,...sig]]).map(([t,a,b])=>[t,[255,88,4,a,Math.log2(b),24,8],0])]);
+ return Buffer.from([...ch('MThd',[0,1,0,trs.length+1,1,224]),...ch('MTrk',head),...trs.flatMap(x=>ch('MTrk',T([[0,[255,3,x.name.length,...Buffer.from(x.name)],0],[0,[192|x.c,x.prog||0],0],...x.ev.flatMap(([s,n,d])=>[[s,[144|x.c,n,90],2],[s+d,[128|x.c,n,0],1]])])))])};
 const {chromium}=require('playwright'),assert=require('assert'),path=require('path');
 const URL_='file://'+path.resolve(__dirname,'../index.html'),shots=process.env.SHOTS;
 const fake=()=>{
@@ -28,6 +34,10 @@ const T={
    return{first:l[0].d[0],last:l.at(-1).d[0],bass:on(3).length,chords:on(4).length,k:on(10).filter(x=>x.d[1]===36).map(x=>x.t),ck:(ck.at(-1)-ck[0])/(ck.length-1),ons:l.filter(x=>x.d[0]>>4===9).length,offs:l.filter(x=>x.d[0]>>4===8).length}});
   assert.equal(r.first,0xFA);assert.equal(r.last,0xFC);assert(r.bass>=8&&r.chords>=9);assert.equal(r.ons,r.offs);
   for(let i=1;i<8;i++)assert(Math.abs(r.k[i]-r.k[i-1]-625)<12,'kick gap '+(r.k[i]-r.k[i-1]));assert(Math.abs(r.ck-60000/96/24)<.3,'clock '+r.ck)},
+ async 'studio notes stay even when the audio clock stutters'(p){
+  await p.evaluate(async()=>{await connect();audio();const d=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'currentTime').get;Object.defineProperty(ac,'currentTime',{get(){return Math.floor(d.call(ac)/.045)*.045}});cfg.studio=true;setMode('vinyl')});await p.waitForTimeout(2200);
+  await p.evaluate(()=>{fk.iac.log.length=0;go(true)});await p.waitForTimeout(3600);
+  const g=await p.evaluate(()=>{go(false);const k=fk.iac.log.filter(x=>x.d[0]===0x99&&x.d[1]===36).map(x=>x.t);return k.slice(1).map((t,i)=>t-k[i]-625)});assert(g.length>=4&&g.every(x=>Math.abs(x)<8),'off by '+g.map(Math.round))},
  async 'keeps looping when another window is in front'(p){
   await p.evaluate(async()=>{await connect();cfg.studio=true;setMode('vinyl');go(true);window.requestAnimationFrame=()=>0;const s=setInterval(()=>{},1e9);for(let i=0;i<=s;i++)clearInterval(i);fk.iac.log.length=0});
   await p.waitForTimeout(1500);assert(await p.evaluate(()=>fk.iac.log.length)>40)},
@@ -174,8 +184,34 @@ const T={
   await p.evaluate(()=>at_([0,8,20,28,31],s=>{const n=60+s%12;noteOn(n);setTimeout(()=>noteOff(n),60)}));await p.waitForFunction(()=>layers.length===1);assert.deepEqual(await p.evaluate(()=>layers[0].ev.map(e=>e.s)),[0,8,20,28,31]);
   await p.evaluate(()=>{setMode('build');bs.s=0;bsLoad(0);setBpm(120);bsPlay();at_(part().g.map(g=>g.s),s=>pad(part().g.find(g=>g.s===s).ev[0].n))});await p.waitForFunction(()=>bs.fb);assert.equal(await p.evaluate(()=>bs.fb),'On time');await p.waitForFunction(()=>bs.st==='pressed');
   // someone always late by the same amount is pointed to the check, once
-  assert.match(await p.evaluate(()=>{for(let i=0;i<16;i++)steady(.09);return document.querySelector('#toast').textContent}),/always about 90 ms late/);assert(await p.evaluate(()=>tm.told));
+  assert.match(await p.evaluate(()=>{tm.off=[];tm.told=false;for(let i=0;i<16;i++)steady(.09);return document.querySelector('#toast').textContent}),/always about 90 ms late/);assert(await p.evaluate(()=>tm.told));
   const b=await p.evaluate(()=>[cleanSettings({lag:.2,lagS:9}).lag,cleanSettings({lag:.2,lagS:9}).lagS]);assert.deepEqual(b,[.2,undefined])},
+ async 'your own songs: import, learn, record, keep, remove'(p){
+  const file=(name,b)=>p.setInputFiles('#im-file',{name,mimeType:'audio/midi',buffer:b});
+  const RH=[[0,76],[4,74],[8,72],[12,74],[16,76],[20,76],[24,76],[64,79],[72,77]].map(([s,n])=>[s,n,4]),LH=[[0,48,8],[8,55,8],[16,48,16],[64,43,16]],DR=[[0,36,1],[4,38,1],[8,36,1],[12,38,1]];
+  await p.evaluate(()=>setMode('build'));await file('My_tune.mid',midi([{name:'Piano right',c:0,ev:RH},{name:'Piano left',c:1,ev:LH},{name:'Strings',c:2,prog:48,ev:[[0,60,16],[0,64,16]]},{name:'Drums',c:9,ev:DR}],{bpm:120}));
+  await p.waitForSelector('#imp[open]');assert.deepEqual(await p.evaluate(()=>[$('#im-name').value,$('#im-r').value,$('#im-l').value]),['My tune','0','1']);assert.match(await p.textContent('#im-note'),/^5 bars, four beats to a bar, 120 beats a minute\.$/);
+  await p.click('#im-name');await p.fill('#im-name','');await p.type('#im-name','Sad <b>as');assert.equal(await p.evaluate(()=>hist.length),0);await p.click('#im-add');
+  assert.deepEqual(await p.evaluate(()=>[song().t,bpm,LEN,bs.p,part().g.length,bs.rings.map(l=>l.ev.length),secs(own())]),['Sad <b>as',90,64,3,7,[4,3,2,7],[0,1]]);
+  // an octave away counts, a wrong key does not
+  await p.evaluate(()=>noteOn(61));assert.equal(await p.evaluate(()=>bs.i),0);await p.evaluate(()=>part().g.forEach(g=>noteOn(g.ev[0].n-12)));assert(await p.evaluate(()=>bs.known));
+  await p.evaluate(()=>{setBpm(180);bsPlay();const q=part().g.map(g=>[g.s,g.ev[0].n]),f=()=>{while(q.length&&heard()>=tr.t0+q[0][0]*SD){const n=q.shift()[1];noteOn(n);setTimeout(()=>noteOff(n),50)}if(q.length)setTimeout(f,3)};f()});
+  await p.waitForFunction(()=>bs.st==='done');assert.deepEqual(await p.evaluate(()=>[own().at,own().ok,bs.rings[3].ev.length,bs.rings[1].ev.length]),[180,{'0:3':1},7,3]);
+  assert.equal(await p.locator('#bdel').count(),0);await p.click('#bsecn');assert.deepEqual(await p.evaluate(()=>[bs.x,part().g.length,part().g[0].s]),[1,2,0]);
+  await p.selectOption('#bhand',{label:'Both hands'});assert.deepEqual(await p.evaluate(()=>[bs.p,part().g[0].ev.map(e=>e.hand)]),[4,['l','r']]);
+  await p.reload();await p.waitForFunction(()=>typeof mine==='object'&&mine.length===1);assert.deepEqual(await p.evaluate(()=>[mine[0].ok,mine[0].at]),[{'0:3':1},180]);
+  // a backup carries the song, and an older backup without songs leaves it alone
+  assert.deepEqual(await p.evaluate(()=>{const s=snapshot(),{songs,...old}=s;return[readBackup(JSON.stringify(s)).songs[0].r.length,readBackup(JSON.stringify(old)).songs]}),[9,null]);
+  await p.evaluate(()=>{setMode('build');bs.s=BUILD.length;bsLoad()});await p.click('#bdel');assert.equal(await p.evaluate(()=>mine.length),1);await p.click('#bdel');assert.deepEqual(await p.evaluate(()=>[mine.length,bs.s,localStorage.getItem('piano-play-songs')]),[0,0,'[]'])},
+ async 'your own songs: one track, three beats, pickups, rough and broken files'(p){
+  await p.evaluate(()=>setMode('build'));const read=(...a)=>p.evaluate(b=>{const m=readMidi(new Uint8Array(b));return m&&{bar:m.bar,n:m.n,odd:m.odd,rough:m.rough,g:guess(m),gs:m.gs.map(g=>g.ev),d:m.drums.length}},[...midi(...a)]);
+  const one=await read([{name:'',c:0,ev:[[0,72,4],[0,48,4],[4,74,4],[4,50,4]]}],{sig:[3,4],bpm:100});assert.deepEqual([one.bar,one.n,one.g],[12,1,['0u','0d']]);
+  // a file that starts with a one-beat bar: the first full bar still starts on a bar line
+  const up=await read([{name:'Melody',c:0,ev:[[0,67,4],[4,72,4],[20,74,4]]}],{sigs:[[0,1,4],[4,4,4]]});assert.deepEqual(up.gs[0].map(e=>e[0]),[12,16,32]);
+  assert((await read([{name:'a',c:0,ev:[[0,60,1],[1.33,62,1],[2.67,64,1],[4,65,1]]}])).rough>.4);assert.equal((await read([{name:'a',c:0,ev:[[0,60,1]]}],{sig:[7,8]})).odd,true);
+  const good=midi([{name:'a',c:0,ev:[[0,60,4],[8,64,4]]}]);
+  const res=await p.evaluate(b=>{const u=new Uint8Array(b),out=[];for(let i=0;i<u.length;i++){try{readMidi(u.slice(0,i))}catch(e){if(e!==0)out.push(i+String(e))}}let x=7;for(let k=0;k<3000;k++){const v=u.slice();for(let j=0;j<4;j++){x=(x*48271)%2147483647;v[x%v.length]=x>>8}try{const m=readMidi(v);if(m)cleanSong({id:1,name:'a',bpm:clamp(m.bpm,20,400),bar:m.bar,n:m.n,r:m.gs[0]?.ev})}catch(e){if(e!==0)out.push(String(e.stack))}}return out.slice(0,3)},[...good]);assert.deepEqual(res,[]);
+  await p.setInputFiles('#im-file',{name:'x.mid',mimeType:'audio/midi',buffer:Buffer.from('not music')});await p.waitForFunction(()=>/could not be read/.test($('#toast').textContent));assert.equal(await p.evaluate(()=>$('#imp').open||mine.length),0)},
  async 'moving between songs of different lengths, with a light for every pad'(p){
   for(const i of[7,4,2]){await p.evaluate(i=>{bs.s=i;bsLoad(0);swap({layers:[0,1,2,3].map(bsRing),bpm:80,len:song().len});setMode('score')},i);await p.waitForTimeout(650);await p.evaluate(i=>{bs.s=i===4?7:4;setMode('build')},i);await p.waitForTimeout(500)}
   // every pad a song uses has a place for its light
@@ -240,5 +276,7 @@ const T={
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;const all=Object.entries(T).filter(([n])=>!process.argv[2]||n.includes(process.argv[2]));
  const run=async([n,f])=>{const x=await b.newContext({viewport:{width:1280,height:860}}),p=await x.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(8000);
   try{await p.addInitScript(fake);await p.goto(URL_);await f(p);assert.deepEqual(errs,[]);console.log('ok   '+n)}catch(e){bad++;console.log('FAIL '+n+'\n     '+String(e.message).slice(0,500),errs)}await x.close()};
- while(all.length)await Promise.all(all.splice(0,4).map(run));
+ /* four at a time, and the next one starts as soon as one is done. Tests that play or measure in real time follow with fewer neighbours, so they measure the app and not a busy machine */
+ const exact=([n])=>/in time|clock stutters|^timing:|^build a song|^records and|^a session|songs: import/.test(n),lanes=(k,q)=>Promise.all(Array.from({length:k},async()=>{while(q.length)await run(q.shift())}));
+ await lanes(4,all.filter(x=>!exact(x)));await lanes(2,all.filter(exact));
  await b.close();process.exit(bad?1:0)})();

@@ -52,21 +52,26 @@ const grouped=p=>{const m=new Map();p.ev.forEach(e=>{if(!m.has(e.s))m.set(e.s,[]
 /* both hands: the melody over the bass, which is first cut down to one note for each chord */
 BUILD.forEach(b=>{b.parts.forEach(grouped);const[,ba,ch,me]=b.parts,on=ch.g.map(g=>g.s),easy=on.map((s,i)=>({...ba.ev.find(e=>e.s===s),d:(on[i+1]??b.len)-s-1}));
  b.two=[easy,ba.ev].map(l=>grouped({len:b.len,ev:[...l.map(e=>({...e,hand:'l'})),...me.ev.map(e=>({...e,hand:'r'}))]}))});
-const bs={s:0,p:0,st:'learn',i:0,got:new Set(),hits:new Set(),rings:[],y:0,fb:'',fl:0,known:false,wait:0,used:new Set(),full:false,want:undefined};
-const song=()=>BUILD[bs.s],part=()=>bs.p===4?song().two[+bs.full]:song().parts[bs.p],pc=n=>n%12;
+const bs={s:0,p:0,st:'learn',i:0,got:new Set(),hits:new Set(),rings:[],y:0,fb:'',fl:0,known:false,wait:0,used:new Set(),full:false,want:undefined,x:0,hand:3,sure:false};
+/* songs after the built-in ones come from your own files */
+const song=()=>BUILD[bs.s]||fileSong(),graded=()=>bs.p!==3||!!song().file,bsKeep=()=>bs.p===4||song().file?bs.p:undefined,
+part=()=>bs.p===4?song().two[+bs.full]:song().parts[bs.p],pc=n=>n%12;
 const ide=e=>e.drum?e.n:pc(e.n)+(e.hand||''),twin=(a,b)=>!!a.hand&&!!b.hand&&a!==b&&onScreen(a.n)===onScreen(b.n);
 /* tick off the note a key stands for, in any octave. When both hands have the same letter, each wants its own key: the nearer one is taken. 0 is a wrong key, 1 one already played, 2 a new one */
 function take(ev,got,used,n,drums=false){
  const m=ev.filter(e=>!!e.drum===drums&&(drums?e.n===n:pc(e.n)===pc(n)));if(!m.length)return 0;
  const o=m.filter(e=>!got.has(ide(e))).sort((a,b)=>Math.abs(a.n-n)-Math.abs(b.n-n));if(!o.length||used.has(n))return 1;
  used.add(n);got.add(ide(o[0]));if(o[1]&&twin(o[0],o[1]))got.add(ide(o[1]));return 2}
-const bsRing=k=>({name:PN[k],v:[.8,.8,.5,.9][k],ev:tile(song().parts[k].ev,song().parts[k].len,song().len)});
+/* how many different keys a part asks for; octaves in one hand count as one */
+const asks=P=>P.n??=P.g.reduce((a,g)=>a+new Set(g.ev.map(ide)).size,0);
+const bsRing=k=>song().file?fsRing(k):({name:PN[k],v:[.8,.8,.5,.9][k],ev:tile(song().parts[k].ev,song().parts[k].len,song().len)});
 function bsStage(st){bs.st=st;bs.i=0;bs.y=part().g[0].s-10;bs.got.clear();bs.used.clear();bs.hits.clear();bs.known=false;bs.wait=0}
 /* with both hands you are the bass and the melody, so those rings wait in the background */
-const bandRings=()=>[0,1,2,3].map(k=>k%2?{...bsRing(k),mute:true}:bsRing(k));
-function bsLoad(from){if(tr.on)go(false);from??=bs.want;bs.want=undefined;const n=from===4?4:clamp(from??cfg.build[song().t]??0,0,3);bs.rings=n===4?bandRings():Array.from({length:n},(_,k)=>bsRing(k));bs.p=n;setTempo(n===4?Math.round(song().bpm*.75):song().bpm);if(n===4&&whites>=15&&start!==48){start=48;buildKeys(true)}setLen(song().len);bsStage('learn');faders();bsSay();ctl();hint()}
+const bandRings=()=>[0,1,2,3].map(k=>!song().file&&k%2?{...bsRing(k),mute:true}:bsRing(k));
+function bsLoad(from){if(tr.on)go(false);from??=bs.want;bs.want=undefined;const F=song().file,n=F?fsPick(from):from===4?4:clamp(from??cfg.build[song().t]??0,0,3);bs.p=n;bs.rings=n===4||F?bandRings():Array.from({length:n},(_,k)=>bsRing(k));setTempo(F?own().at:n===4?Math.round(song().bpm*.75):song().bpm);if(n===4&&whites>=15&&start!==48){start=48;buildKeys(true)}setLen(song().len);bsStage('learn');faders();bsSay();ctl();hint()}
 const low=()=>PN[bs.p].toLowerCase();
 function bsSay(){
+ if(song().file)return fsSay();
  const what=['Play the pads where the lights land.','Play the low notes, one at a time.','Play all three keys of each chord.','Now the tune itself.','Blue lights are for your left hand, warm ones for your right. Lights on one line go together.'][bs.p];
  say(bs.st==='learn'?`${bs.p||!song().about?'':song().about+' '}${song().t}, ${bs.p===4?'with both hands':`part ${bs.p+1} of 4: the ${low()}`}. ${what} Each light waits for you${bs.p&&bs.p<4?', in any octave':''}.`
  :bs.st==='play'?(bs.p<3?`Now in time. Play each light as it reaches the line. Seven in ten presses the ${low()} onto your record.`:bs.p===4?'Both hands in time, with the drums and chords behind you. Seven notes in ten puts it on your record.':'Your band is playing. Play the melody over it, your own way. This take goes on the record.')
@@ -80,36 +85,37 @@ function bsHit(n,v,drums=false){
  const P_=part(),same=e=>!!e.drum===drums&&(drums?e.n===n:pc(e.n)===pc(n));
  if(bs.st==='learn'){const g=P_.g[bs.i];
   if(!take(g.ev,bs.got,bs.used,n,drums)){if(!!g.ev[0].drum===drums)say(drums?`That was ${PADS[n].toLowerCase()}. The light is on ${PADS[g.ev[0].n].toLowerCase()}.`:`That was ${nm(n)}. The light is on ${bs.p===4?named(bsOpen()):bsNow().map(nm).join(', ')}.`);return}
-  if(g.ev.every(e=>bs.got.has(ide(e)))){bs.got.clear();bs.used.clear();bs.i++;if(bs.i===P_.g.length){bs.i=0;bs.y=P_.g[0].s-14;bs.known=true;say(bs.p<3?`You know the ${low()}. Now play it in time.`:bs.p===4?'Your hands know the way. Now play it in time.':'You know the melody. Now play it with your band.');ctl()}}hint();return}
- if(bs.st!=='play'||!tr.on||bs.p===3)return;
+  if(g.ev.every(e=>bs.got.has(ide(e)))){bs.got.clear();bs.used.clear();bs.i++;if(bs.i===P_.g.length){bs.i=0;bs.y=P_.g[0].s-14;bs.known=true;say(song().file?'You know these bars. Now play them in time.':bs.p<3?`You know the ${low()}. Now play it in time.`:bs.p===4?'Your hands know the way. Now play it in time.':'You know the melody. Now play it with your band.');ctl()}}hint();return}
+ if(bs.st!=='play'||!tr.on||!graded())return;
  const pos=(heard()-tr.t0)/SD,k0=Math.floor(pos/P_.len);let best=null;
  for(let k=k0-1;k<=k0+1;k++)for(const g of P_.g){const a=g.s+k*P_.len,off=(pos-a)*SD;if(a<0||Math.abs(off)>=.17)continue;for(const e of g.ev)if(same(e)&&!bs.hits.has(a+':'+ide(e))){const far=Math.abs(off)*100+Math.abs(e.n-n)*.001;if(!best||far<best.far)best={a,off,far,e,g}}}
  bs.fl=1;bs.fb=!best?'':Math.abs(best.off)<.06?'On time':best.off<0?'A touch early':'A touch late';if(best)steady(best.off);if(best)for(const e of best.g.ev)if(e===best.e||same(e)&&twin(e,best.e))bs.hits.add(best.a+':'+ide(e))}
 function bsPress(){bs.rings=bs.rings.slice(0,bs.p);bs.rings.push(bsRing(bs.p));if(!demo){cfg.build[song().t]=Math.max(cfg.build[song().t]||0,bs.p+1);saveCfg()}bsStage('pressed');faders();bsSay();ctl();hint()}
-function bsPlay(){if(tr.on)go(false);if(bs.p===3)bs.rings=bs.rings.slice(0,3);if(bs.p===4)bs.rings=bandRings();bsStage('play');faders();go(true,barOf(LEN));bsSay();hint()}
+function bsPlay(){if(tr.on)go(false);if(!graded())bs.rings=bs.rings.slice(0,3);if(bs.p===4||song().file)bs.rings=bandRings();bsStage('play');faders();go(true,barOf(LEN));bsSay();hint()}
 /* sort a two-handed take into its hands: by the written note it answers, or else by pitch */
 function bsTwo(end){
  const ev=pass(end).filter(e=>!e.drum),W_=part().ev,l=W_.filter(e=>e.hand==='l').map(e=>e.n),r=W_.filter(e=>e.hand==='r').map(e=>e.n),mid=(Math.max(...l)+Math.min(...r))/2;
  const gap=(a,b)=>{const d=Math.abs(a-b);return Math.min(d,LEN-d)},hand=e=>W_.filter(w=>pc(w.n)===pc(e.n)&&gap(w.s,e.s)<3).sort((a,b)=>gap(a.s,e.s)-gap(b.s,e.s)||Math.abs(a.n-e.n)-Math.abs(b.n-e.n))[0]?.hand||(e.n<mid?'l':'r');
- const h={l:[],r:[]};ev.forEach(e=>h[hand(e)].push(e));bs.rings=[bs.rings[0],{name:'Left hand',v:.8,ev:h.l},bs.rings[2],{name:'Right hand',v:.9,ev:h.r}];
- if(!demo){cfg.build[song().t]=4;saveCfg()}bsStage('done');faders();bsSay();ctl();hint()}
+ const h={l:[],r:[]};if(bs.p<4)bs.rings[bs.p]={...bsRing(bs.p),mute:false,ev};else{ev.forEach(e=>h[hand(e)].push(e));bs.rings=[bs.rings[0],{name:'Left hand',v:.8,ev:h.l},bs.rings[2],{name:'Right hand',v:.9,ev:h.r}]}
+ if(song().file)fsDone();else if(!demo){cfg.build[song().t]=4;saveCfg()}bsStage('done');faders();bsSay();ctl();hint()}
 function bsNext(){if(tr.on)go(false);bs.p++;bsStage('learn');bsSay();hint()}
 function bsFire(s,t,step){
  bs.rings.forEach((l,i)=>!l.mute&&l.ev.forEach(e=>e.s===s&&playEv(e,t,l.v,cfg.chL[i])));
- if(bs.st!=='play')return;const P_=part();if(bs.p<3&&s%4===0)click(t,s%barOf(LEN)===0);
+ if(bs.st!=='play')return;const P_=part();if((bs.p<3||song().file)&&s%4===0)click(t,s%barOf(LEN)===0);
  if(demo)P_.g.forEach(g=>{if(g.s===step%P_.len)setTimeout(()=>{if(demo&&mode==='build')g.ev.forEach(e=>e.drum?pad(e.n,.8,true):auto(e.n,e.d*SD*900))},Math.max(0,(t-now())*1000))});
- if(bs.p!==3){const g_=Math.max(4,Math.ceil((late()+.17)/SD));if(step>=P_.len&&step%P_.len===g_){const k=Math.floor(step/P_.len)-1,all=P_.ev.length,n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length;
-   if(n>=all*.7)bs.p===4?bsTwo(t-g_*SD):bsPress();else say(n?`${n} of ${all} in time. Keep going, or choose Slower.`:bs.p===4?'Listen to the drums, and play each light as it reaches the line. Slower helps.':'Listen to the click, and play each light as it reaches the line.')}
+ if(graded()){const g_=Math.max(4,Math.ceil((late()+.17)/SD));if(step>=P_.len&&step%P_.len===g_){const k=Math.floor(step/P_.len)-1,all=asks(P_),n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length;
+   if(n>=all*.7)bs.p===4||song().file?bsTwo(t-g_*SD):bsPress();else say(n?`${n} of ${all} in time. Keep going, or choose Slower.`:bs.p===4&&!song().file?'Listen to the drums, and play each light as it reaches the line. Slower helps.':'Listen to the click, and play each light as it reaches the line.')}
  }else if(s===wait()&&step>=LEN){const ev=pass(t-s*SD).filter(e=>!e.drum);if(ev.length>=P_.g.length/2){bs.rings.push({name:'Melody',v:.9,ev});bsStage('done');faders();bsSay();ctl()}else say('Take your time. The band goes round again, and records you when you play.')}}
 function bsCtl(b,sel){
- const two=bs.p===3&&bs.st!=='play'?b('bboth','Try both hands'):bs.p===4&&bs.st!=='play'?b('bfull',bs.full?'Simpler left hand':'Fuller left hand')+b('bmel','Back to the melody'):'',skip=bs.p<3&&bs.st!=='pressed'?b('bskip','Let the app play this part'):'',tempo=b('slow','Slower')+`<span id="bpm">${bpm} BPM</span>`+b('fast','Faster');
- return sel('bsong','Song',BUILD.map(x=>x.t),bs.s)+(demo?'':
+ const F=song().file,two=F?'':bs.p===3&&bs.st!=='play'?b('bboth','Try both hands'):bs.p===4&&bs.st!=='play'?b('bfull',bs.full?'Simpler left hand':'Fuller left hand')+b('bmel','Back to the melody'):'',skip=!F&&bs.p<3&&bs.st!=='pressed'?b('bskip','Let the app play this part'):'',tempo=b('slow','Slower')+`<span id="bpm">${bpm} BPM</span>`+b('fast','Faster');
+ if(F)return sel('bsong','Song',songList(),bs.s)+fsCtl(b,sel,tempo);
+ return sel('bsong','Song',songList(),bs.s)+(demo?'':
   bs.st==='learn'?b('bplay',bs.p!==3?'Play it in time':'Play with the band',bs.known?'main':'')+skip:
   bs.st==='play'?b('blearn','Practise it slowly')+tempo+skip:
   bs.st==='pressed'?b('bnext',`Learn the ${PN[bs.p+1].toLowerCase()}`,'main'):
   b('bshelf','Put on the shelf','main')+b('bplay',bs.p===4?'Play it again':'Play the melody again')+b('go',tr.on?'Stop':'Play'))+(demo?'':two)+(bs.p<4&&(bs.p||bs.st!=='learn')?b('bagain','Start over'):'')}
 const BF={bboth:()=>bsLoad(4),bfull:()=>{bs.full=!bs.full;bsLoad(4)},bmel:()=>bsLoad(3),bplay:bsPlay,bnext:bsNext,bskip:()=>{bsPress();if(!tr.on)go(true)},blearn:()=>{go(false);bsStage('learn');bsSay()},bagain:()=>{cfg.build[song().t]=0;saveCfg();bsLoad(0)},
- bshelf:()=>{if(addShelf({name:song().t,bpm,len:LEN,layers:bs.rings})){cfg.build[song().t]=Math.max(3,cfg.build[song().t]||0);saveCfg();setMode('shelf')}}};
+ bshelf:()=>{if(addShelf({name:song().t,bpm,len:LEN,layers:bs.rings.filter(l=>l.ev.length)})){if(!song().file)cfg.build[song().t]=Math.max(3,cfg.build[song().t]||0);saveCfg();setMode('shelf')}}};
 function bsDemo(){
  if(bs.st==='learn'){if(bs.known)return bsPlay(),ctl();part().g[bs.i].ev.forEach(e=>e.drum?pad(e.n,.8,true):auto(e.n))}
  else if(bs.st==='pressed'&&++bs.wait>10){bsNext();ctl()}
@@ -117,11 +123,11 @@ function bsDemo(){
 let padXs=[];const padX=i=>{const r=$('#pads').children[i].getBoundingClientRect();return r.left+r.width/2-cv.getBoundingClientRect().left};
 function dBuild(dt){
  fall([0,'#34231c'],[1,'#1a110e']);const rh=H-T,P_=part(),play=bs.st==='play',R=Math.min(W*.18,rh*.45),cx=W>700?W*.8:W-R-22,cy=T+rh*.5,ph=phase();glow(cx,cy,R*2.6,'#b87650',.24);
- record(cx,cy,R,bs.rings,ph,LEN,song().t);
+ record(cx,cy,R,bs.rings,ph,LEN,song().t.length>18?song().t.slice(0,17)+'…':song().t);
  for(let k=bs.rings.length;k<4;k++)ring(cx,cy,R*(.91-k*.095),LC[k],1,k===bs.p?.7:.28);
- if(play&&bs.p!==3){const pos=(heard()-tr.t0)/SD,k=Math.max(0,Math.floor(pos/P_.len)),n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length/P_.ev.length;c.strokeStyle=LC[bs.p];c.lineWidth=3;c.beginPath();c.arc(cx,cy,R*(.91-bs.p*.095),-Math.PI/2,-Math.PI/2+n*TAU);c.stroke()}
+ if(play&&graded()){const pos=(heard()-tr.t0)/SD,k=Math.max(0,Math.floor(pos/P_.len)),n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length/asks(P_);c.strokeStyle=LC[bs.p];c.lineWidth=3;c.beginPath();c.arc(cx,cy,R*(.91-bs.p*.095),-Math.PI/2,-Math.PI/2+n*TAU);c.stroke()}
  if(bs.st==='pressed'||bs.st==='done')return;
- if(bs.p===4){c.globalAlpha=.68;circ(cx,cy,R*1.03,'#1d130f');c.globalAlpha=1}   // the right hand's lights fall in front of the record
+ if(bs.p===4||song().file){c.globalAlpha=.68;circ(cx,cy,R*1.03,'#1d130f');c.globalAlpha=1}   // the right hand's lights fall in front of the record
  const y0=H-24,pps=rh*.046,tgt=P_.g[bs.i]?.s??0;bs.y=ease(bs.y,tgt,dt,6);const pos=play?(heard()-tr.t0)/SD:bs.y;
  for(let q=Math.ceil(pos/4)*4;q<pos+rh/pps;q+=4){c.strokeStyle=IVORY;c.globalAlpha=q%barOf(LEN)?.05:.14;c.lineWidth=1;const y=y0-(q-pos)*pps;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.globalAlpha=1;
  if(play){c.strokeStyle='#e0a884';c.lineWidth=1.5;c.beginPath();c.moveTo(0,y0);c.lineTo(W,y0);c.stroke()}

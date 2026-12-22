@@ -60,7 +60,7 @@
 <p id="bk-sum"></p>
 <div class="row"><button id="bk-save">Save a backup</button><button class="soft" id="bk-open">Restore from a backup</button><button class="soft" id="bk-undo" hidden>Undo the last restore</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
 <p id="bk-msg" role="status"></p>
-<div class="row" id="bk-ask" hidden><button id="bk-add">Only add its records</button><button class="soft" id="bk-all">Replace everything</button><button class="soft" id="bk-no">Cancel</button></div>
+<div class="row" id="bk-ask" hidden><button id="bk-add">Only add what is missing</button><button class="soft" id="bk-all">Replace everything</button><button class="soft" id="bk-no">Cancel</button></div>
 <div class="row" style="justify-content:space-between"><span id="ver"></span><button id="set-x">Done</button></div>
 </dialog>
 <dialog id="chk" aria-labelledby="ck-h">
@@ -71,6 +71,15 @@
 <p id="ck-note" role="status"></p>
 <textarea id="ck-rep" readonly hidden aria-label="Report"></textarea>
 <div class="row"><button id="ck-main" hidden></button><button class="soft" id="ck-skip"></button><button class="soft" id="ck-x">Close</button></div>
+</dialog>
+<input type="file" id="im-file" accept=".mid,.midi,audio/midi" hidden>
+<dialog id="imp" aria-labelledby="im-h">
+<h2 id="im-h">Your own song</h2>
+<p>Choose what each hand plays. Everything else becomes your band.</p>
+<canvas id="im-cv" aria-hidden="true"></canvas>
+<div class="im-f"><label>Name <input type="text" id="im-name" maxlength="40"></label><label><span class="rh">Right hand</span> <select id="im-r"></select></label><label><span class="lh">Left hand</span> <select id="im-l"></select></label></div>
+<p id="im-note" role="status"></p>
+<div class="row"><button id="im-add">Add to my songs</button><button class="soft" id="im-x">Cancel</button></div>
 </dialog>
 <dialog id="tim" aria-labelledby="tm-h">
 <h2 id="tm-h">Timing</h2>
@@ -88,6 +97,7 @@
 <script src="js/input.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/studio.js"></script>
+<script src="js/files.js"></script>
 <script src="js/train.js"></script>
 <script src="js/evening.js"></script>
 <script src="js/app.js"></script>

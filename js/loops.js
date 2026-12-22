@@ -4,7 +4,7 @@
 if(!LENS.includes(cfg.len))cfg.len=32;
 let bpm=cfg.bpm,LEN=cfg.len,SD=60/bpm/4,LOOP=SD*LEN;const tr={on:false,t0:0,step:0};
 function setTempo(b){b=clamp(b,50,180);const p=(now()-tr.t0)/SD;bpm=b;SD=60/b/4;LOOP=SD*LEN;if(tr.on)tr.t0=now()-p*SD}
-function setBpm(b){setTempo(b);if(mode!=='build'&&mode!=='shelf'){cfg.bpm=bpm;saveCfg()}}
+function setBpm(b){setTempo(b);if(mode!=='build'&&mode!=='shelf'){cfg.bpm=bpm;saveCfg()}else if(mode==='build'&&song().file){own().at=bpm;saveMine()}}
 function setLen(n){LEN=n;LOOP=SD*n}
 const tile=(ev,from,to)=>Array.from({length:Math.max(1,to/from)},(_,k)=>ev.map(e=>({...e,s:e.s+k*from}))).flat();
 const E=(s,n,d=2.5,x={})=>({s,n,d,inst:'piano',...x}),D=(s,n)=>({s,n,drum:true,d:.3}),two=a=>a.concat(a.map(e=>({...e,s:e.s+16})));
@@ -51,6 +51,7 @@ function fire(s,t,step){
  layers.forEach((l,i)=>{if(!l.mute)l.ev.forEach(e=>e.s===s&&playEv(e,t,l.v,cfg.chL[i]))});
 }
 function pump(){
+ if(ac)clockGap();
  if(!tr.on)return;if(now()-tr.t0-tr.step*SD>1)tr.step=Math.ceil((now()-tr.t0)/SD);
  while(tr.t0+tr.step*SD<now()+.12){const t=tr.t0+tr.step*SD;if(clocking())for(let i=0;i<6;i++)send([0xF8],t+i*SD/6);fire(tr.step%LEN,t,tr.step);tr.step++}
 }

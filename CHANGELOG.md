@@ -4,6 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
+### Added
+
+- Your own songs in Build a Song: open or drop a MIDI file, choose what each hand plays, and learn it four bars at a time. Everything else in the file becomes your band
+- Imported songs, and the bars you have learned, are part of the backup
+
+### Changed
+
+- With a restored backup, "Only add what is missing" adds songs as well as records
+
+### Fixed
+
+- Loops sent to Ableton or Arturia keep an even beat when the computer is busy
+
 ## [0.9.0] - 2026-12-22
 
 ### Added
@@ -117,7 +132,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/iiogurt/piano-play/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/iiogurt/piano-play/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/iiogurt/piano-play/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/iiogurt/piano-play/compare/v0.6.0...v0.7.0

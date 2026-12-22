@@ -97,14 +97,13 @@ chk.onclose=ckStop;
 
 /* ---------- Backup: everything you made and learned, in one file ---------- */
 const unsaved=()=>shelf.filter(r=>r.id>cfg.backed).length;
-const snapshot=()=>({app:'piano-play',format:1,version:VERSION,saved:new Date().toISOString(),settings:held_?{...cfg,bpm:held_.bpm,len:held_.len}:cfg,loops:held_?held_.layers:layers,shelf});
-const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`,contents=b=>`${plural(b.shelf.length,'record')}, ${plural(b.loops.length,'loop layer')} and ${plural(b.settings.nights?.n||0,'finished evening')}`;
+const snapshot=()=>({app:'piano-play',format:1,version:VERSION,saved:new Date().toISOString(),settings:held_?{...cfg,bpm:held_.bpm,len:held_.len}:cfg,loops:held_?held_.layers:layers,shelf,songs:mine});
+const contents=b=>`${plural(b.shelf.length,'record')}, ${b.songs?.length?plural(b.songs.length,'imported song')+', ':''}${plural(b.loops.length,'loop layer')} and ${plural(b.settings.nights?.n||0,'finished evening')}`;
 function careUi(){$('#bk-sum').textContent=`You have ${contents(snapshot())}. They are kept only in this browser, and clearing its data deletes them.${unsaved()?` ${plural(unsaved(),'record')} not in a backup yet.`:''}`;let u=null;try{u=localStorage.getItem('piano-play-undo')}catch(e){}$('#bk-undo').hidden=!u;$('#bk-ask').hidden=true;$('#bk-msg').textContent=''}
 function saveBackup(){
  cfg.backed=Math.max(0,...shelf.map(r=>r.id));saveCfg();const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
  a.download=`piano-play-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(`Saved ${a.download}.`);return a.download}
 /* a file can come from anywhere, so only known things in known ranges get through */
-const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),fin=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,whole=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,pick_=(o,f)=>Object.fromEntries(Object.entries(isObj(o)?o:{}).filter(([k,v])=>f(k,v)));
 function cleanEv(e){if(!isObj(e)||!whole(e.s,0,191)||!fin(e.d,0,192))return null;if(e.drum)return whole(e.n,0,11)?{s:e.s,n:e.n,drum:true,d:e.d}:null;return whole(e.n,21,108)?{s:e.s,n:e.n,d:Math.max(.25,e.d),inst:Object.hasOwn(KIT,e.inst)?e.inst:'piano'}:null}
 const cleanLayers=(a,len)=>(Array.isArray(a)?a:[]).slice(0,6).filter(l=>isObj(l)&&Array.isArray(l.ev)).map((l,i)=>({name:typeof l.name==='string'?l.name.slice(0,40):'Loop '+(i+1),v:fin(l.v,0,1)?l.v:.8,...(l.mute===true?{mute:true}:{}),ev:l.ev.slice(0,3000).map(cleanEv).filter(e=>e&&e.s<len)}));
 function cleanSettings(o){
@@ -119,12 +118,12 @@ function cleanSettings(o){
  if(isObj(o.nights)&&whole(o.nights.n,0,1e5))r.nights={n:o.nights.n,count:pick_(o.nights.count,(k,v)=>M.some(m=>m.id===k)&&whole(v,0,1e6))};return r}
 function readBackup(text){
  let o;try{o=JSON.parse(text)}catch(e){return null}if(!isObj(o)||o.app!=='piano-play'||!isObj(o.settings)||!Array.isArray(o.shelf)||!Array.isArray(o.loops))return null;if(o.format!==1)return'newer';
- const settings=cleanSettings(o.settings),ids=new Set();return{saved:new Date(o.saved),settings,loops:cleanLayers(o.loops,settings.len||32),
+ const settings=cleanSettings(o.settings),ids=new Set();return{saved:new Date(o.saved),settings,loops:cleanLayers(o.loops,settings.len||32),songs:Array.isArray(o.songs)?o.songs.slice(0,500).map(cleanSong).filter(Boolean):null,
   shelf:o.shelf.slice(0,2000).filter(r=>isObj(r)&&whole(r.id,1,1e14)&&!ids.has(r.id)&&ids.add(r.id)&&LENS.includes(r.len)&&fin(r.bpm,30,240)).map(r=>({id:r.id,made:/^\d{4}-\d\d-\d\d$/.test(r.made)?r.made:'2026-01-01',name:(typeof r.name==='string'&&r.name.trim().slice(0,40))||'Record',bpm:r.bpm,len:r.len,layers:cleanLayers(r.layers,r.len)})).filter(r=>r.layers.length)}}
 /* write all of it or none of it, and keep what was here so it can come back */
 function putBackup(b,undo){
- const KS=['piano-play','piano-play-loops','piano-play-shelf','piano-play-undo'],old=KS.map(k=>localStorage.getItem(k)),neu=[b.settings,b.loops,b.shelf].map(x=>JSON.stringify(x)),before=JSON.stringify(snapshot());
- try{neu.forEach((v,i)=>localStorage.setItem(KS[i],v));undo?localStorage.removeItem(KS[3]):localStorage.setItem(KS[3],before)}
+ const KS=['piano-play','piano-play-loops','piano-play-shelf','piano-play-songs','piano-play-undo'],old=KS.map(k=>localStorage.getItem(k)),neu=[b.settings,b.loops,b.shelf,b.songs||mine].map(x=>JSON.stringify(x)),before=JSON.stringify(snapshot());
+ try{neu.forEach((v,i)=>localStorage.setItem(KS[i],v));undo?localStorage.removeItem(KS[4]):localStorage.setItem(KS[4],before)}
  catch(e){old.forEach((v,i)=>{try{v==null?localStorage.removeItem(KS[i]):localStorage.setItem(KS[i],v)}catch(e){}});$('#bk-msg').textContent='This browser has no room for that backup. Nothing was changed.';return}
  frozen=true;try{sessionStorage.setItem('restored',undo?'Your music and progress are back as they were.':'Your backup is restored.')}catch(e){}location.reload()}
 let bk=null;
@@ -132,8 +131,8 @@ $('#bk-save').onclick=()=>{const n=saveBackup();careUi();$('#bk-msg').textConten
 $('#bk-open').onclick=()=>$('#bk-file').click();
 $('#bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#bk-ask').hidden=true;bk=f.size>3e7?null:readBackup(await f.text());
  if(!bk||bk==='newer'){$('#bk-msg').textContent=bk?'That backup comes from a newer version of Piano Play. Reload the page to update, then try again.':'That is not a Piano Play backup. Nothing was changed.';return}
- const d=isNaN(bk.saved)?'':` from ${bk.saved.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}`;$('#bk-msg').textContent=`This backup${d} holds ${contents(bk)}. You can add its records to your shelf, or replace everything here with it.`;$('#bk-ask').hidden=false};
-$('#bk-add').onclick=()=>{const ids=new Set(shelf.map(r=>r.id)),more=bk.shelf.filter(r=>!ids.has(r.id));if(!more.length){$('#bk-ask').hidden=true;$('#bk-msg').textContent='All of its records are already on your shelf.';return}const s=snapshot();putBackup({settings:s.settings,loops:s.loops,shelf:[...shelf,...more].sort((a,b)=>b.id-a.id)})};
+ const d=isNaN(bk.saved)?'':` from ${bk.saved.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}`;$('#bk-msg').textContent=`This backup${d} holds ${contents(bk)}. You can add the records and songs you do not have, or replace everything here with it.`;$('#bk-ask').hidden=false};
+$('#bk-add').onclick=()=>{const ids=new Set(shelf.map(r=>r.id)),more=bk.shelf.filter(r=>!ids.has(r.id)),has=new Set(mine.map(x=>x.id)),songs=(bk.songs||[]).filter(x=>!has.has(x.id));if(!more.length&&!songs.length){$('#bk-ask').hidden=true;$('#bk-msg').textContent='You already have all of its records and songs.';return}const s=snapshot();putBackup({settings:s.settings,loops:s.loops,shelf:[...shelf,...more].sort((a,b)=>b.id-a.id),songs:[...mine,...songs]})};
 $('#bk-all').onclick=()=>putBackup(bk);
 $('#bk-no').onclick=()=>{bk=null;careUi()};
 $('#bk-undo').onclick=()=>{let b=null;try{b=readBackup(localStorage.getItem('piano-play-undo'))}catch(e){}if(b&&b!=='newer')putBackup(b,true);else $('#bk-msg').textContent='There is nothing to undo.'};

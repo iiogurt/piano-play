@@ -4,7 +4,7 @@ let sus=false,pend=[];const held={},parts=[],kEl={};let kx={};
 function burst(x,y,col,n=5){if(rm)return;for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*26,y,vx:(Math.random()-.5)*26,vy:-30-Math.random()*70,r:1+Math.random()*1.6,c:col,l:1})}
 const keyX=n=>kx[n]??W/2;
 /* the same note in an octave that is on screen */
-const onScreen=n=>[n,n+12,n-12,n+24,n-24].find(x=>x in kEl)??n;
+const onScreen=n=>[n,n+12,n-12,n+24,n-24,n+36,n-36,n+48,n-48].find(x=>x in kEl)??n;
 function noteOn(n,v=.75,auto){
  if(n<21||n>108)return;if(tm.on)return tmTap();audio();if(!auto)stopDemo();if(held[n])noteOff(n);
  const inst=$('#inst').value,h={t:now(),n,inst,auto:!!auto};hist.push(h);if(hist.length>400)hist.shift();
@@ -19,7 +19,7 @@ function pad(i,v=.8,auto){
  cr.j[i]=1;if(mode==='pulse')critHit(i);if(mode==='sculpture')crePad(i);if(mode==='build')bsHit(i,v,true);
 }
 const auto=(n,d=380)=>{noteOn(n,.75,true);setTimeout(()=>noteOff(n),d)};
-function stopDemo(){if(demo){demo=false;if(mode==='build')bsLoad(bs.p===4?4:undefined);ctl()}}
+function stopDemo(){if(demo){demo=false;if(mode==='build')bsLoad(bsKeep());ctl()}}
 
 function buildKeys(quiet){
  const w=$('#keys').clientWidth;whites=clamp(Math.floor(w/46),10,22);let h='',i=0,n=start;const map='awsedftgyhujkolp;',mp={};[...map].forEach((c,j)=>mp[base()+j]=c.toUpperCase());

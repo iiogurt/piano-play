@@ -13,7 +13,14 @@ const isLoop=p=>/\bIAC\b/i.test(p.name||'');
 const studio=()=>cfg.studio&&!!outPort&&mode!=='match';
 const clocking=()=>studio()&&cfg.clock;
 /* t is in the app's audio time; MIDI wants the page clock */
-function send(bytes,t){if(!outPort)return;try{outPort.send(bytes,t==null?0:Math.max(0,performance.now()+(t-now())*1000))}catch(e){}}
+/* Where the audio clock sits on the MIDI clock. One reading can lag when the computer is busy, but never lead,
+   so the smallest gap of the last two seconds is the true one. A gap that jumps means the audio was paused. */
+const gap_={w:[],off:null};
+function clockGap(){
+ if(!ac)return performance.now()-now()*1000;
+ const g=performance.now()-now()*1000;if(gap_.w.length&&g-Math.min(...gap_.w)>300){gap_.w=[];gap_.off=null}gap_.w.push(g);if(gap_.w.length>80)gap_.w.shift();
+ const m=Math.min(...gap_.w);return gap_.off=gap_.off==null||Math.abs(m-gap_.off)>60?m:gap_.off+clamp(m-gap_.off,-1,1)}
+function send(bytes,t){if(!outPort)return;try{outPort.send(bytes,t==null?0:Math.max(0,t*1000+(gap_.off??clockGap())))}catch(e){}}
 function panic(){for(let c=0;c<16;c++){send([0xB0|c,64,0]);send([0xB0|c,123,0])}Object.keys(held).forEach(n=>noteOff(+n))}
 async function connect(){
  if(!navigator.requestMIDIAccess){midiStatus('This browser has no MIDI support. Open the app in Chrome or Edge.');return}
