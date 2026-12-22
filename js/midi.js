@@ -36,7 +36,7 @@ function onMidi({data}){
  if(k===8||k===9){noteOff(a);return}
  if(k===11&&a===64){sus=v>=64;if(!sus){pend.forEach(x=>x.stop());pend=[]}}
  if(k===11){const m=cfg.cc[key(c,a)];if(m){audio();stopDemo();m[0]==='k'?setK(m.slice(2),v/127,true):setF(+m.slice(2),v/127)}
-  else if(a!==64&&mode==='creature')say(`Your controller sent control ${a}, value ${v}. Use Set up to teach the app which knob or fader this is.`)}
+  else if(a!==64&&mode==='sculpture')say(`Your controller sent control ${a}, value ${v}. Use Set up to teach the app which knob or fader this is.`)}
  // pedal, wheels, pressure and knobs go on to the instrument untouched
  if(studio()&&cfg.fwd&&(k===10||k===11||k===13||k===14)&&!(k===10&&cfg.pads[key(c,a)]!=null))send([k<<4|cfg.chKeys-1,...data.slice(1)]);
 }

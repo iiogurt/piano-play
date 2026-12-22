@@ -59,7 +59,7 @@ const T={
   await p.evaluate(()=>setMode('ableton'));await p.click('#real');for(const i of[0,1,2])await p.click('#rl-'+i);
   for(const k of'asdfg')await p.keyboard.press(k);assert(await p.isChecked('#rl-3'));await p.waitForTimeout(900);if(shots)await p.screenshot({path:shots+'/real.png'});
   await p.click('#setb');await p.click('#s-st');if(shots)await p.screenshot({path:shots+'/set.png'})},
- async 'demos run'(p){for(const m of['garden','critters','creature','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(2500)}},
+ async 'demos run'(p){for(const m of['garden','pulse','sculpture','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(2500)}},
 };
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;const all=Object.entries(T);

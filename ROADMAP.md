@@ -13,7 +13,7 @@ What is planned, in order. Versions may change as the app gets used. Finished wo
 - [ ] Sharps, flats and key signatures in Koi Pond
 - [ ] Two-handed songs in Song Garden
 - [ ] Songs with a steady beat, not only wait mode
-- [ ] More drum patterns in Beat Critters
+- [ ] More drum patterns in Pulse
 
 ## 0.5: Your own music
 
