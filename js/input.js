@@ -19,7 +19,7 @@ function pad(i,v=.8,auto){
  cr.j[i]=1;if(mode==='pulse')critHit(i);if(mode==='sculpture')crePad(i);if(mode==='build')bsHit(i,v,true);
 }
 const auto=(n,d=380)=>{noteOn(n,.75,true);setTimeout(()=>noteOff(n),d)};
-function stopDemo(){if(demo){demo=false;if(mode==='build')bsLoad();ctl()}}
+function stopDemo(){if(demo){demo=false;if(mode==='build')bsLoad(bs.p===4?4:undefined);ctl()}}
 
 function buildKeys(quiet){
  const w=$('#keys').clientWidth;whites=clamp(Math.floor(w/46),10,22);let h='',i=0,n=start;const map='awsedftgyhujkolp;',mp={};[...map].forEach((c,j)=>mp[base()+j]=c.toUpperCase());
@@ -60,7 +60,8 @@ const catchIt=()=>{
  if(addLayer(ev)){hist=[];toast(`Captured ${ev.length} ${ev.length===1?'note':'notes'}. ${held_?'They will be on tonight’s record.':'Find them on Loop Vinyl.'}`)}};
 let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const say=s=>{$('#line').textContent=s};
-function hint(){for(const k in kEl)kEl[k].classList.remove('hint','fit','tone');fp.sig='';let n=null;if(mode==='koi'&&(koi.miss>1||koi.names))n=koi.q[0]?.n;if(mode==='koi')reveal(koi.q[0]?.n);if(mode==='garden'){n=SONGS[gd.s].n[gd.i]?.[0];reveal(n)}if(mode==='echo')n=ecHint();document.querySelectorAll('#knobs label').forEach((l,i)=>l.classList.toggle('want',mode==='match'&&mt.k.includes(Object.keys(P)[i])));if(mode==='score')scHint().forEach(q=>{reveal(q);kEl[onScreen(q)]?.classList.add('hint')});if(mode==='build')bsNow().forEach(q=>kEl[onScreen(q)]?.classList.add('hint'));if(n&&kEl[n])kEl[n].classList.add('hint');
+const lit=e=>{const k=kEl[onScreen(e.n)];k?.classList.add('hint');k?.classList.toggle('left',e.hand==='l')};
+function hint(){for(const k in kEl)kEl[k].classList.remove('hint','fit','tone','left');fp.sig='';let n=null;if(mode==='koi'&&(koi.miss>1||koi.names))n=koi.q[0]?.n;if(mode==='koi')reveal(koi.q[0]?.n);if(mode==='garden'){n=SONGS[gd.s].n[gd.i]?.[0];reveal(n)}if(mode==='echo')n=ecHint();document.querySelectorAll('#knobs label').forEach((l,i)=>l.classList.toggle('want',mode==='match'&&mt.k.includes(Object.keys(P)[i])));if(mode==='score')scHint().forEach(e=>{if(!e.hand)reveal(e.n);lit(e)});if(mode==='build')bsOpen().forEach(lit);if(n&&kEl[n])kEl[n].classList.add('hint');
  [...$('#pads').children].forEach((b,i)=>b.classList.toggle('want',mode==='pulse'&&LES[cr.k]?.p===i||mode==='build'&&bsNow(true).includes(i)))}
 
 /* give the keyboard back to the piano once a menu choice is made */
