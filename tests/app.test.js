@@ -50,6 +50,7 @@ const T={
   assert(await p.evaluate(()=>{const a=(now()-tr.t0)/SD;setBpm(90);return Math.abs((now()-tr.t0)/SD-a)<.2}));
   await p.keyboard.press('a');await p.click('#catch');assert.equal(await p.evaluate(()=>layers.length),5);await p.reload();assert.equal(await p.evaluate(()=>layers.length),5)},
  async 'note reading: progress, both clefs, all songs reachable'(p){
+  await p.evaluate(()=>setMode('koi'));
   for(const lv of[0,1,2,3]){await p.selectOption('#lvl',''+lv);const ok=await p.evaluate(()=>{for(let i=0;i<30;i++){const f=koi.q[0];if(!(f.n in kEl))return false;noteOn(f.n);noteOff(f.n)}return true});assert(ok);await p.waitForTimeout(700);if(shots)await p.screenshot({path:`${shots}/koi${lv}.png`})}
   assert.equal(await p.evaluate(()=>cfg.best),30);
   await p.evaluate(()=>{const f=koi.q[0];noteOn(f.n+12);noteOff(f.n+12)});assert.match(await p.textContent('#line'),/wrong octave/);
@@ -115,6 +116,34 @@ const T={
   await p.click('#mtip');assert.match(await p.textContent('#line'),/Tone: it needs/);await p.evaluate(()=>setK('tone',mt.T.tone+.03));await p.waitForFunction(()=>mt.st==='won');assert.match(await p.textContent('#line'),/filter cutoff/);assert.equal(await p.evaluate(()=>cfg.match),1);
   await p.click('#mskip');await p.selectOption('#mview','1');await p.click('#mcheck');assert.match(await p.textContent('#line'),/Not yet/);await p.evaluate(()=>setK('space',mt.T.space));await p.waitForTimeout(900);assert.equal(await p.evaluate(()=>mt.st),'play');await p.click('#mcheck');assert.equal(await p.evaluate(()=>mt.st),'won');
   await p.evaluate(()=>setMode('koi'));assert.equal(await p.evaluate(()=>P.tone),.42)},
+ async 'sheet music: bars add up, keys and accidentals are right'(p){
+  const r=await p.evaluate(()=>{
+   const bad=[];for(let k=0;k<400;k++){const len=[32,64][k%2],ev=[];for(let i=0;i<12;i++)ev.push(E(Math.floor(Math.random()*len),36+Math.floor(Math.random()*49),.25+Math.random()*20));const m=engrave(ev,len,k%12);
+    for(const t of m.staves){let pos=0;for(const i of t.items){if(i.s!==pos||(i.s%16)+i.v>16||![1,2,3,4,6,8,12,16].includes(i.v))bad.push([k,i.s,i.v]);pos+=i.v}if(pos!==len)bad.push([k,'end',pos])}
+    const shown=new Set(m.staves.flatMap(t=>t.items.filter(i=>i.ns).flatMap(i=>i.ns.filter(n=>n.first).map(n=>i.s+':'+n.n))));for(const e of ev)if(!shown.has(e.s+':'+e.n))bad.push([k,'lost',e.n]);
+    for(const t of m.staves)for(const i of t.items)for(const n of i.ns||[])if(NP[n.p%7]+n.a+12*Math.floor(n.p/7)!==n.n+m.sh)bad.push([k,'spelled',n.n,n.p,n.a])}
+   const nmOf=(n,k)=>{const x=spell(n,keySig(k));return'CDEFGAB'[x.p%7]+['b','','#'][x.a+1]};
+   return{bad:bad.slice(0,5),sig:[0,7,2,5,10,3,6].map(k=>keySig(k).n),n:[nmOf(66,3),nmOf(71,3),nmOf(61,5),nmOf(66,7),nmOf(68,0),nmOf(70,5)]}});
+  assert.deepEqual(r.bad,[]);assert.deepEqual(r.sig,[0,1,2,-1,-2,-3,6]);assert.deepEqual(r.n,['F#','B','C#','F#','G#','Bb'])},
+ async 'sheet music: follows your loop, and reads with you'(p){
+  await p.evaluate(()=>{addLayer([[0,60,4],[4,64,4],[8,67,8],[16,72,16]].map(([s,n,d])=>E(s,n,d)),'Tune');setMode('score')});assert.match(await p.textContent('#line'),/Tune, written out/);
+  assert.deepEqual(await p.evaluate(()=>scMusic().staves.map(t=>t.items.map(i=>i.v)).flat()),[4,4,8,16]);
+  await p.click('#scread');await p.evaluate(()=>{noteOn(62);noteOn(62)});assert(await p.evaluate(()=>kEl[60].classList.contains('hint')));await p.evaluate(()=>[48,64,67,72].forEach(n=>noteOn(n)));assert.match(await p.textContent('#line'),/2 slips/);
+  await p.selectOption('#slay','1');assert.match(await p.textContent('#line'),/^Bass/);await p.evaluate(()=>{layers=[];scSay();ctl()});assert(await p.isVisible('#svinyl'))},
+ async 'a session makes a record and never touches your own'(p){
+  await p.evaluate(()=>{layers=[{name:'Mine',v:.5,ev:[E(3,61,2)]}];cfg.bpm=111;save();saveCfg();setMode('tonight')});const kept=()=>p.evaluate(()=>[localStorage.getItem('piano-play-loops'),JSON.parse(localStorage.getItem('piano-play')).bpm,JSON.parse(localStorage.getItem('piano-play')).len]);const a=await kept();
+  await p.selectOption('#slen','1');await p.click('#sesgo');assert.equal(await p.evaluate(()=>mode),'koi');assert.match(await p.textContent('#ses'),/1 of 4.*Notes.*1:00/);
+  await p.evaluate(()=>sesTick(61));assert.match(await p.textContent('#ses'),/move on when you like/);
+  await p.click('#ses [data-s=next]');assert.equal(await p.evaluate(()=>mode),'echo');await p.click('#ses [data-s=next]');assert.equal(await p.evaluate(()=>mode),'pulse');await p.click('#ses [data-s=next]');
+  assert.deepEqual(await p.evaluate(()=>[mode,tr.on,layers.length,LEN,bpm]),['free',true,3,64,76]);await p.evaluate(()=>{setF(0,.33);saveCfg()});assert.deepEqual(await kept(),a);
+  for(const n of[69,72,76,74]){await p.evaluate(n=>{noteOn(n);setTimeout(()=>noteOff(n),150)},n);await p.waitForTimeout(220)}
+  await p.click('nav [data-m=vinyl]');assert.deepEqual(await p.evaluate(()=>[layers[0].name,bpm,LEN]),['Mine',111,32]);await p.click('#ses [data-s=back]');assert.equal(await p.evaluate(()=>layers.length),3);
+  await p.click('#ses [data-s=next]');assert.match(await p.textContent('#line'),/Blue hour.*on your shelf/);
+  assert.deepEqual(await p.evaluate(()=>[shelf[0].layers.map(l=>l.name),shelf[0].layers[3].ev.map(e=>e.n).sort(),layers[0].name,cfg.bpm]),[['Beat','Bass','Chords','You'],[69,72,74,76],'Mine',111]);assert.deepEqual(await kept(),a);
+  await p.click('#seshear');assert(await p.evaluate(()=>mode==='shelf'&&tr.on));
+  // leaving halfway, by reload, loses nothing either; and a session without playing makes no empty record
+  await p.evaluate(()=>{setMode('tonight');sesPlan();ses.done=false;sesStart();ses.k=3;sesGo()});await p.reload();assert.deepEqual(await p.evaluate(()=>[layers[0].name,cfg.bpm,cfg.len,cfg.nights.n]),['Mine',111,32,1]);
+  await p.evaluate(()=>{sesStart();ses.k=3;sesGo();sesNext()});assert.match(await p.textContent('#line'),/no record tonight/);assert.equal(await p.evaluate(()=>shelf.length),1)},
  async 'every scene draws without errors'(p){for(const m of await p.evaluate(()=>M.map(m=>m.id))){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(250)}},
  async 'demos run'(p){for(const m of['garden','pulse','build','free','echo','touch','match','sculpture','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(1300)}},
 };

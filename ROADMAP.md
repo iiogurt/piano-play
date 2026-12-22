@@ -2,20 +2,16 @@
 
 What is planned, in order. Versions may change as the app gets used. Finished work moves to the [changelog](CHANGELOG.md).
 
-## 0.5: The real gear
+## 0.6: The real gear
 
 - [ ] Confirm keys, pads, knobs and faders on a real KeyLab 88 mk3, and ship its layout as the default
 - [ ] Confirm Studio sound with Analog Lab, Pigments and Ableton Live Lite
 - [ ] Timing calibration, so "early" and "late" are right for your speakers
 
-## 0.6: Bring it together
-
-- [ ] Tonight's Session: 15 minutes chosen for you, ending with a new record
-- [ ] See What You Played: your loop as sheet music
-- [ ] More songs in Build a Song
-
 ## Later
 
+- [ ] More songs in Build a Song
+- [ ] Both hands on one page in Sheet Music, from two layers
 - [ ] Sharps, flats and key signatures in Koi Pond
 - [ ] Two-handed songs, and songs with a steady beat, in Song Garden
 - [ ] More drum patterns in Pulse

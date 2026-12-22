@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+### Added
+
+- Tonight: a session of fifteen or five minutes, chosen from the notes you find hard, the exercise you have done least and the next part of a song. It ends with you playing over a new backing, and your best pass becomes a record.
+- Sheet Music: any layer of your record written out as sheet music, with its key, accidentals and rests. Notes light up as they play, and you can read it back at your own pace.
+
+### Changed
+
+- The app now opens on Tonight
+
 ## [0.4.0] - 2026-12-22
 
 ### Added
@@ -58,7 +69,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/iiogurt/piano-play/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iiogurt/piano-play/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iiogurt/piano-play/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/iiogurt/piano-play/compare/9cfe2e4...v0.2.0
