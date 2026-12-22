@@ -6,18 +6,21 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 
 **[Open the app](https://iiogurt.github.io/piano-play/)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-![Build a Song, Record Shelf, Koi Pond and Free Play](docs/scenes.jpg)
+![Build a Song, Echo, Touch and Record Shelf](docs/scenes.jpg)
 
 | Scene | What you learn |
 |---|---|
 | Koi Pond | Reading notes in treble and bass clef |
 | Song Garden | Songs, one note at a time |
 | Pulse | Rhythm on the drum pads |
+| Echo | Playing back what you hear |
+| Touch | Playing soft and loud on purpose |
 | Build a Song | The beat, bass, chords and melody of a song, then playing over your own band |
 | Loop Vinyl | Recording and layering loops |
 | Free Play | Improvising with the notes that fit your record |
 | Record Shelf | Keeps the music you finish |
 | Sound Sculpture | What the knobs, faders and pads do |
+| Sound Match | Shaping a sound with the knobs, by ear |
 | Ableton Studio | First steps in Ableton Live |
 
 ## Run it
@@ -52,6 +55,7 @@ Plain scripts with no build step, loaded in this order:
 - `js/input.js` on-screen and computer keyboard, pads, knobs, faders
 - `js/scenes.js` the first six scenes
 - `js/studio.js` Build a Song, Free Play and Record Shelf
+- `js/train.js` Echo, Touch and Sound Match
 - `js/app.js` navigation, buttons, drawing loop
 - `js/setup.js` the Set up window
 

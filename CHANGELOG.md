@@ -4,6 +4,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+### Added
+
+- Echo: hear a short phrase and play it back by ear, in any octave. Phrases grow a note longer as you improve, and a wrong note tells you which way to go.
+- Touch: your playing strength draws a landscape while you follow a line. It first learns the soft and loud of your own hands and keyboard.
+- Sound Match: turn the knobs until your sound fits a hidden one, with your eyes or by ear alone. Uses the built-in sounds, also when Studio sound is on.
+
+### Changed
+
+- The scene list fades at its edges when there are more scenes to scroll to
+
 ## [0.3.0] - 2026-12-22
 
 ### Added
@@ -46,7 +58,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/iiogurt/piano-play/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iiogurt/piano-play/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/iiogurt/piano-play/compare/9cfe2e4...v0.2.0
 [0.1.0]: https://github.com/iiogurt/piano-play/tree/9cfe2e4

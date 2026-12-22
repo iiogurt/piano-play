@@ -1,17 +1,20 @@
 "use strict";
-const VERSION='0.3.0';
+const VERSION='0.4.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
 const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';
 const M=[
 {id:'koi',name:'Koi Pond',sub:'Read notes',g:'#0e2829',acc:'#dd7452'},
 {id:'garden',name:'Song Garden',sub:'Learn songs',g:'#271a2b',acc:'#dba3aa'},
+{id:'echo',name:'Echo',sub:'Play by ear',g:'#0f1f2b',acc:'#9cc3d9'},
 {id:'pulse',name:'Pulse',sub:'Drum pads',g:'#1e1b1a',acc:'#dcb473'},
+{id:'touch',name:'Touch',sub:'Soft and loud',g:'#1f2830',acc:'#e3b98f'},
 {id:'build',name:'Build a Song',sub:'Part by part',g:'#2a1d18',acc:'#e0a884'},
 {id:'vinyl',name:'Loop Vinyl',sub:'Make loops',g:'#35141a',acc:'#dcb473'},
 {id:'free',name:'Free Play',sub:'Improvise',g:'#1c1730',acc:'#b9a9e8'},
 {id:'shelf',name:'Record Shelf',sub:'Your music',g:'#21160f',acc:'#dcb473'},
 {id:'sculpture',name:'Sound Sculpture',sub:'Know your KeyLab',g:'#151a2e',acc:'#aab6ea'},
+{id:'match',name:'Sound Match',sub:'Shape a sound',g:'#22182c',acc:'#d3a6dc'},
 {id:'ableton',name:'Ableton Studio',sub:'Learn Live Lite',g:'#20262a',acc:'#93bcc0'}];
 const PADS=['Kick','Snare','Hat','Open hat','Clap','Rim','Low tom','High tom','Shaker','Cowbell','Crash','Zap'];
 const LC=['#dcb473','#93bcc0','#d1919c','#aebf93','#aea2cf','#ece5d8'],PC=[...LC,...LC];
@@ -21,6 +24,6 @@ const P={tone:.7,space:.3,echo:.1,wobble:.05};
 
 
 /* saved settings and progress */
-const cfg={bpm:96,len:32,build:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},koi:0,best:0,stat:{},songs:{},real:false,done:[]};
+const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},koi:0,best:0,stat:{},songs:{},real:false,done:[]};
 try{const o=JSON.parse(localStorage.getItem('piano-play'));if(o&&typeof o==='object')for(const k in cfg)if(typeof o[k]===typeof cfg[k]&&Array.isArray(o[k])===Array.isArray(cfg[k]))cfg[k]=o[k]}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('piano-play',JSON.stringify(cfg))}catch(e){}};

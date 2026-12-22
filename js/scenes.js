@@ -169,14 +169,16 @@ function creKey(n,v){ce.lk=(n-36)/60;ce.sz=.9+v*.25;if(Object.keys(held).length>
 function creKnob(k,v){const D={tone:'Tone filters the sound from dull to bright.',space:'Space adds reverb, like a bigger room.',echo:'Echo repeats what you play.',wobble:'Wobble bends the pitch back and forth.'};ceSay(D[k]);if(k==='tone'&&v<.12)done('tone');if(k==='space'&&v>.8)done('space')}
 function crePad(i){ce.col=PC[i];ce.sz=1.25;ce.pads.add(i);if(ce.pads.size>=4)done('pads')}
 function creFader(i,v){ceSay(`Fader ${i+1} sets the volume of ${layers[i]?layers[i].name.toLowerCase():'loop layer '+(i+1)}.`);if(v>.95)done('fader')}
+/* the sound as a form: Tone sets the folds, Space the opening, Echo the twist between lines, Wobble the drift */
+function form(cx,cy,R,p,col,hit=0,tw=0,n=34,al=1,lw=1.1){
+ const t=rm?0:time,fold=.05+p.tone*p.tone*.3,open=.72-p.space*.5,twist=(.02+p.echo*.09)*33/(n-1);c.lineWidth=lw;c.strokeStyle=col;
+ for(let i=0;i<n;i++){const u=i/(n-1),j=u*33,r0=R*(open+(1-open)*u)*(1+hit*.2);c.globalAlpha=(.22+.68*u*u)*al;c.beginPath();
+  for(let k=0;k<=110;k++){const a=k/110*TAU,b=a+i*twist+tw,r=r0*(1+fold*Math.sin(b*5+t*.25)*u+fold*.5*Math.sin(b*3-t*.35+j*.05)+(.015+p.wobble*.12)*Math.sin(a*8+t*2.4+j*.35)+hit*.09*Math.sin(a*12-t*5+j*.2));c.lineTo(cx+Math.cos(a)*r*1.12,cy+Math.sin(a)*r*.86)}c.stroke()}
+ c.globalAlpha=1}
 function dCre(dt){
  fall([0,'#1c2340'],[1,'#0f1222']);const rh=H-T,cx=W/2,cy=T+rh*.49;let lvl=0;if(an){an.getByteTimeDomainData(anD);for(const v of anD)lvl=Math.max(lvl,Math.abs(v-128)/128)}ce.lv=ease(ce.lv,lvl,dt,7);ce.sz=ease(ce.sz,1,dt,2.5);
- const hit=ce.lv*.6+(ce.sz-1),R=Math.min(rh*.36,W*.27),n=34,t=rm?0:time;ce.tw=ease(ce.tw||0,(ce.lk-.5)*2.4,dt,2);glow(cx,cy,R*2.4,ce.col,.2+hit*.35);
- /* Tone sets the folds, Space the opening, Echo the twist between lines, Wobble the drift */
- const fold=.05+P.tone*P.tone*.3,open=.72-P.space*.5,twist=.02+P.echo*.09;c.lineWidth=1.1;c.strokeStyle=ce.col;
- for(let i=0;i<n;i++){const u=i/(n-1),r0=R*(open+(1-open)*u)*(1+hit*.2);c.globalAlpha=.22+.68*u*u;c.beginPath();
-  for(let k=0;k<=110;k++){const a=k/110*TAU,b=a+i*twist+ce.tw,r=r0*(1+fold*Math.sin(b*5+t*.25)*u+fold*.5*Math.sin(b*3-t*.35+i*.05)+(.015+P.wobble*.12)*Math.sin(a*8+t*2.4+i*.35)+hit*.09*Math.sin(a*12-t*5+i*.2));c.lineTo(cx+Math.cos(a)*r*1.12,cy+Math.sin(a)*r*.86)}c.stroke()}
- c.globalAlpha=1;
+ const hit=ce.lv*.6+(ce.sz-1),R=Math.min(rh*.36,W*.27);ce.tw=ease(ce.tw||0,(ce.lk-.5)*2.4,dt,2);glow(cx,cy,R*2.4,ce.col,.2+hit*.35);
+ form(cx,cy,R,P,ce.col,hit,ce.tw);
  for(let i=0;i<6;i++){const v=layers[i]?.v??FV[i],a=(i<3?Math.PI+(i-1)*.3:(4-i)*.3),x1=cx+Math.cos(a)*R*1.65,y1=cy+Math.sin(a)*R*1.25,L=Math.min(R*.9,W/2-Math.abs(x1-cx)-16),dx=Math.sign(Math.cos(a))*Math.max(20,L);c.strokeStyle='#5b6594';c.lineWidth=1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1+dx,y1);c.stroke();circ(x1+dx*v,y1,5,LC[i])}
  MIS.forEach((m,i)=>{const x=W/2+(i-2.5)*22;i<ce.k?circ(x,H-16,3.5,IVORY):ring(x,H-16,3.5,'#8c97c8',1)})}
 

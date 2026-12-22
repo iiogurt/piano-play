@@ -14,7 +14,7 @@ function audio(){
  const dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.47;fb.gain.value=.4;del=ac.createGain();tone.connect(del);del.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(out);
  const o=ac.createOscillator();o.frequency.value=5;lfo=ac.createGain();o.connect(lfo);o.start();params();
 }
-function params(){if(!ac)return;tone.frequency.value=250*Math.pow(60,P.tone);rev.gain.value=P.space*1.1;del.gain.value=P.echo*.8;lfo.gain.value=P.wobble*90}
+function params(p=P){if(!ac)return;tone.frequency.value=250*Math.pow(60,p.tone);rev.gain.value=p.space*1.1;del.gain.value=p.echo*.8;lfo.gain.value=p.wobble*90}
 const KIT={piano:[['triangle',1,.5],['sine',2,.16],['sine',3.01,.06]],bass:[['sawtooth',.5,.26],['sine',.5,.4]],pluck:[['square',1,.16],['triangle',2,.2]],pad:[['sawtooth',1,.09],['sawtooth',1.006,.09],['sine',.5,.2]]};
 function synth(n,v,t,inst,dur,vol=1){
  if(!ac)return{stop(){}};

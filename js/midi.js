@@ -4,7 +4,8 @@ const GM=[36,38,42,46,39,37,45,50,70,56,49,55];        // General MIDI drum note
 const KCC={tone:74,space:91,echo:93,wobble:1};          // sent when an on-screen knob moves
 let midi=null,inPorts=[],outPort=null,teach=null;
 const isLoop=p=>/\bIAC\b/i.test(p.name||'');
-const studio=()=>cfg.studio&&!!outPort;
+/* Sound Match compares two built-in sounds, so it never plays through Studio sound */
+const studio=()=>cfg.studio&&!!outPort&&mode!=='match';
 const clocking=()=>studio()&&cfg.clock;
 /* t is in the app's audio time; MIDI wants the page clock */
 function send(bytes,t){if(!outPort)return;try{outPort.send(bytes,t==null?0:Math.max(0,performance.now()+(t-now())*1000))}catch(e){}}

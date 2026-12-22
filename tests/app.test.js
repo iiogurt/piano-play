@@ -93,7 +93,30 @@ const T={
   await p.evaluate(()=>{localStorage.setItem('piano-play-loops',JSON.stringify([{name:'Old',v:.7,ev:[{s:0,n:60,d:2,inst:'piano'}]}]));localStorage.setItem('piano-play',JSON.stringify({bpm:100,best:7}))});await p.reload();
   assert.deepEqual(await p.evaluate(()=>[layers[0].name,cfg.len,cfg.best,bpm]),['Old',32,7,100]);await p.evaluate(()=>setMode('vinyl'));await p.selectOption('#more','2');
   assert.deepEqual(await p.evaluate(()=>layers[0].ev.map(e=>e.s)),[0,32]);await p.evaluate(()=>{setMode('pulse');addLayer(beat(),'B',32)});assert.equal(await p.evaluate(()=>layers[1].ev.length),40);assert.equal(await p.evaluate(()=>LEN),32)},
- async 'demos run'(p){for(const m of['garden','pulse','build','free','sculpture','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(1700)}},
+ async 'echo: answers by ear, any octave, grows with practice'(p){
+  await p.evaluate(()=>setMode('echo'));await p.click('#eplay');
+  const you=()=>p.waitForFunction(()=>ec.st==='you',null,{timeout:20000}),play=o=>p.evaluate(o=>ec.q.slice(ec.i).forEach(n=>{noteOn(n+o);noteOff(n+o)}),o);
+  assert.match(await p.textContent('#line'),/Listen/);await p.evaluate(()=>noteOn(60));assert.equal(await p.evaluate(()=>ec.miss),0);
+  await you();assert(await p.evaluate(()=>kEl[ec.q[0]].classList.contains('hint')));await play(12);assert.match(await p.textContent('#line'),/Exactly right/);
+  await p.evaluate(()=>{ec.run=2;ec.next=0});await p.waitForFunction(()=>ec.st==='listen');await you();await play(0);assert.equal(await p.evaluate(()=>cfg.echo.n[0]),3);
+  await p.evaluate(()=>{ec.q=[60,64,62];ecPlay()});await you();await p.evaluate(()=>{noteOn(60);noteOn(62)});assert.match(await p.textContent('#line'),/Just a little higher/);
+  await p.evaluate(()=>{noteOn(48);noteOn(50)});assert(await p.evaluate(()=>kEl[64].classList.contains('hint')));await play(0);assert.match(await p.textContent('#line'),/Once more/);
+  await p.reload();assert.equal(await p.evaluate(()=>cfg.echo.n[0]),3)},
+ async 'touch: learns your range and judges against it'(p){
+  await p.evaluate(()=>setMode('touch'));
+  const hit=v=>p.evaluate(v=>v.forEach(x=>{noteOn(60,x);noteOff(60)}),v);
+  await hit([.4,.4,.4,.4,.45,.45,.45,.45]);assert.match(await p.textContent('#line'),/almost the same/);assert.equal(await p.evaluate(()=>cfg.touch.set),false);
+  await hit([.2,.2,.2,.3,.7,.7,.7,.7]);assert.deepEqual(await p.evaluate(()=>[cfg.touch.lo,cfg.touch.hi]),[.2,.7]);
+  await p.click('#tnext');await hit(Array(8).fill(.45));assert.match(await p.textContent('#line'),/8 of 8/);await p.click('#tnext');await hit(Array(8).fill(.7));assert.match(await p.textContent('#line'),/0 of 8/);assert.equal(await p.evaluate(()=>tc.fb),'Much softer');
+  await p.reload();await p.evaluate(()=>setMode('touch'));assert.equal(await p.evaluate(()=>tc.e),2)},
+ async 'sound match: finds, hints, ears only, restores knobs'(p){
+  await p.evaluate(()=>{setK('tone',.42);setMode('match')});assert(await p.locator('#knobs label.want').count()===1);
+  await p.click('#mhear');const f=await p.evaluate(()=>[tone.frequency.value,250*60**mt.T.tone,250*60**P.tone]);assert(Math.abs(f[0]-f[1])<2&&Math.abs(f[1]-f[2])>50);
+  await p.click('#mtip');assert.match(await p.textContent('#line'),/Tone: it needs/);await p.evaluate(()=>setK('tone',mt.T.tone+.03));await p.waitForFunction(()=>mt.st==='won');assert.match(await p.textContent('#line'),/filter cutoff/);assert.equal(await p.evaluate(()=>cfg.match),1);
+  await p.click('#mskip');await p.selectOption('#mview','1');await p.click('#mcheck');assert.match(await p.textContent('#line'),/Not yet/);await p.evaluate(()=>setK('space',mt.T.space));await p.waitForTimeout(900);assert.equal(await p.evaluate(()=>mt.st),'play');await p.click('#mcheck');assert.equal(await p.evaluate(()=>mt.st),'won');
+  await p.evaluate(()=>setMode('koi'));assert.equal(await p.evaluate(()=>P.tone),.42)},
+ async 'every scene draws without errors'(p){for(const m of await p.evaluate(()=>M.map(m=>m.id))){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(250)}},
+ async 'demos run'(p){for(const m of['garden','pulse','build','free','echo','touch','match','sculpture','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(1300)}},
 };
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;const all=Object.entries(T).filter(([n])=>!process.argv[2]||n.includes(process.argv[2]));
