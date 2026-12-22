@@ -10,7 +10,7 @@ function noteOn(n,v=.75,auto){
  const inst=$('#inst').value,h={t:now(),n,inst};hist.push(h);if(hist.length>400)hist.shift();
  held[n]={v:voice(n,v,now(),inst),h};kEl[n]?.classList.add('on');
  burst(keyX(n),H-4,M.find(m=>m.id===mode).acc);
- ({koi:koiHit,garden:gardenHit,sculpture:creKey,build:bsHit,free:fpHit,ableton:liveKey})[mode]?.(n,v);
+ ({koi:koiHit,garden:gardenHit,sculpture:creKey,build:bsHit,free:fpHit,echo:ecHit,touch:tcHit,match:mtKey,ableton:liveKey})[mode]?.(n,v);
 }
 function noteOff(n){const h=held[n];if(!h)return;if(sus&&!studio())pend.push(h.v);else h.v.stop();h.h.d=now()-h.h.t;delete held[n];kEl[n]?.classList.remove('on')}
 function pad(i,v=.8,auto){
@@ -48,7 +48,7 @@ $('#pads').onpointerdown=e=>{const b=e.target.closest('button');if(b)pad(+b.data
 $('#pads').onclick=e=>{const b=e.target.closest('button');if(b&&e.detail===0)pad(+b.dataset.i,.8)};
 $('#knobs').innerHTML=Object.keys(P).map(k=>`<label><i style="--v:${P[k]}"></i>${k[0].toUpperCase()+k.slice(1)}<input id="k-${k}" type="range" min="0" max="100" value="${P[k]*100}"></label>`).join('');
 $('#knobs').oninput=e=>{audio();stopDemo();setK(e.target.id.slice(2),e.target.value/100)};
-function setK(k,v,hw){P[k]=v;if(!hw&&studio()&&cfg.fwd)send([0xB0|cfg.chKeys-1,KCC[k],Math.round(v*127)]);const i=$('#k-'+k);i.value=v*100;i.parentNode.querySelector('i').style.setProperty('--v',v);params();if(mode==='sculpture')creKnob(k,v)}
+function setK(k,v,hw){P[k]=v;if(!hw&&studio()&&cfg.fwd)send([0xB0|cfg.chKeys-1,KCC[k],Math.round(v*127)]);const i=$('#k-'+k);i.value=v*100;i.parentNode.querySelector('i').style.setProperty('--v',v);params();if(mode==='sculpture')creKnob(k,v);if(mode==='match')mtKnob()}
 function faders(){$('#faders').innerHTML=[0,1,2,3,4,5].map(i=>{const l=deck()[i];return`<label style="--c:${DARK}"><input id="f-${i}" type="range" min="0" max="100" value="${(l?l.v:.5)*100}"><span>${l?l.name:i+1}</span></label>`}).join('')}
 const FV=[.8,.8,.8,.5,.5,.5];
 $('#faders').oninput=e=>{audio();setF(+e.target.id.slice(2),e.target.value/100)};
@@ -60,7 +60,7 @@ const catchIt=()=>{
  if(addLayer(ev)){hist=[];toast(`Captured ${ev.length} ${ev.length===1?'note':'notes'}. Find them on Loop Vinyl.`)}};
 let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const say=s=>{$('#line').textContent=s};
-function hint(){for(const k in kEl)kEl[k].classList.remove('hint','fit','tone');fp.sig='';let n=null;if(mode==='koi'&&(koi.miss>1||koi.names))n=koi.q[0]?.n;if(mode==='koi')reveal(koi.q[0]?.n);if(mode==='garden'){n=SONGS[gd.s].n[gd.i]?.[0];reveal(n)}if(mode==='build')bsNow().forEach(q=>kEl[onScreen(q)]?.classList.add('hint'));if(n&&kEl[n])kEl[n].classList.add('hint');
+function hint(){for(const k in kEl)kEl[k].classList.remove('hint','fit','tone');fp.sig='';let n=null;if(mode==='koi'&&(koi.miss>1||koi.names))n=koi.q[0]?.n;if(mode==='koi')reveal(koi.q[0]?.n);if(mode==='garden'){n=SONGS[gd.s].n[gd.i]?.[0];reveal(n)}if(mode==='echo')n=ecHint();document.querySelectorAll('#knobs label').forEach((l,i)=>l.classList.toggle('want',mode==='match'&&mt.k.includes(Object.keys(P)[i])));if(mode==='build')bsNow().forEach(q=>kEl[onScreen(q)]?.classList.add('hint'));if(n&&kEl[n])kEl[n].classList.add('hint');
  [...$('#pads').children].forEach((b,i)=>b.classList.toggle('want',mode==='pulse'&&LES[cr.k]?.p===i||mode==='build'&&bsNow(true).includes(i)))}
 
 /* give the keyboard back to the piano once a menu choice is made */
