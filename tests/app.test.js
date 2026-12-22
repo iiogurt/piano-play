@@ -118,13 +118,32 @@ const T={
   await p.evaluate(()=>setMode('koi'));assert.equal(await p.evaluate(()=>P.tone),.42)},
  async 'sheet music: bars add up, keys and accidentals are right'(p){
   const r=await p.evaluate(()=>{
-   const bad=[];for(let k=0;k<400;k++){const len=[32,64][k%2],ev=[];for(let i=0;i<12;i++)ev.push(E(Math.floor(Math.random()*len),36+Math.floor(Math.random()*49),.25+Math.random()*20));const m=engrave(ev,len,k%12);
-    for(const t of m.staves){let pos=0;for(const i of t.items){if(i.s!==pos||(i.s%16)+i.v>16||![1,2,3,4,6,8,12,16].includes(i.v))bad.push([k,i.s,i.v]);pos+=i.v}if(pos!==len)bad.push([k,'end',pos])}
+   const bad=[];for(let k=0;k<400;k++){const len=[32,64,24,96,192][k%5],B=barOf(len),ev=[];for(let i=0;i<12;i++)ev.push(E(Math.floor(Math.random()*len),36+Math.floor(Math.random()*49),.25+Math.random()*20));const m=engrave(ev,len,k%12);
+    for(const t of m.staves){let pos=0;for(const i of t.items){if(i.s!==pos||(i.s%B)+i.v>B||![1,2,3,4,6,8,12,16].includes(i.v))bad.push([k,i.s,i.v]);pos+=i.v}if(pos!==len)bad.push([k,'end',pos])}
     const shown=new Set(m.staves.flatMap(t=>t.items.filter(i=>i.ns).flatMap(i=>i.ns.filter(n=>n.first).map(n=>i.s+':'+n.n))));for(const e of ev)if(!shown.has(e.s+':'+e.n))bad.push([k,'lost',e.n]);
     for(const t of m.staves)for(const i of t.items)for(const n of i.ns||[])if(NP[n.p%7]+n.a+12*Math.floor(n.p/7)!==n.n+m.sh)bad.push([k,'spelled',n.n,n.p,n.a])}
    const nmOf=(n,k)=>{const x=spell(n,keySig(k));return'CDEFGAB'[x.p%7]+['b','','#'][x.a+1]};
    return{bad:bad.slice(0,5),sig:[0,7,2,5,10,3,6].map(k=>keySig(k).n),n:[nmOf(66,3),nmOf(71,3),nmOf(61,5),nmOf(66,7),nmOf(68,0),nmOf(70,5)]}});
   assert.deepEqual(r.bad,[]);assert.deepEqual(r.sig,[0,1,2,-1,-2,-3,6]);assert.deepEqual(r.n,['F#','B','C#','F#','G#','Bb'])},
+ async 'every song is well formed, in the right metre and key'(p){
+  const r=await p.evaluate(()=>{setMode('build');const bad=[],keys={},bars={};BUILD.forEach((b,i)=>{bs.s=i;bsLoad(0);if(!LENS.includes(b.len))bad.push(b.t+' length');
+   b.parts.forEach((q,k)=>{if(b.len%q.len||barOf(q.len)!==barOf(b.len))bad.push(b.t+k+' tiles');for(const e of q.ev)if(e.s<0||e.s+(e.d||0)>q.len||e.s%1||(e.drum?!PADS[e.n]:e.n<36||e.n>84))bad.push([b.t,k,e.s,e.n]);
+    if(k===3){let end=0;for(const g of q.g){if(g.s<end)bad.push([b.t,'overlap',g.s]);end=g.s+g.ev[0].d}}
+    if(k===2&&q.g.some(g=>g.ev.length!==3))bad.push(b.t+' chords')});
+   const l=[0,1,2,3].map(bsRing);keys[b.t]=keyName(keyOf(l));const f=midiFile(l,b.bpm,b.len),at=[...f].findIndex((x,j)=>x===255&&f[j+1]===88);bars[b.t]=f[at+3];if(!addShelf({name:b.t,bpm:b.bpm,len:b.len,layers:l}))bad.push('shelf')});return{bad,keys,bars}});
+  assert.deepEqual(r.bad,[]);assert.deepEqual(r.keys,{'Ode to Joy':'C major','When the Saints':'C major','Canon in D':'D major','Jingle Bells':'C major',Clementine:'F major','God Rest Ye Merry':'E minor',Greensleeves:'A minor','Midnight Blues':'C blues'});
+  assert.deepEqual(Object.values(r.bars),[4,4,4,4,3,4,3,4]);await p.reload();assert.equal(await p.evaluate(()=>shelf.length),8);
+  // a record in three opens, prints, refuses a beat in four, and survives a backup
+  const q=await p.evaluate(()=>{sel_=shelf.find(r=>r.name==='Clementine').id;setMode('shelf');SF.sopen();ctl();const o=[LEN,document.querySelector('#more').options[2].text];o.push(addLayer(beat(),'B',32),layers.length);layers.pop();o.push(addLayer([E(0,60,2)],'C',24),layers.at(-1).ev.length);const b=readBackup(JSON.stringify(snapshot()));o.push(b.loops.length,b.settings.len,b.shelf.every((r,i)=>r.layers.every((l,j)=>l.ev.length===shelf[i].layers[j].ev.length)));
+   newRecord();layers=[{name:'x',v:.8,ev:[E(0,60,2)]}];cfg.len=24;longer();o.push(cfg.len);longer();longer();o.push(cfg.len);return o});
+  assert.deepEqual(q,[96,'Already 8 bars, the longest',false,4,true,4,4,96,true,48,96])},
+ async 'moving between songs of different lengths, with a light for every pad'(p){
+  for(const i of[7,4,2]){await p.evaluate(i=>{bs.s=i;bsLoad(0);swap({layers:[0,1,2,3].map(bsRing),bpm:80,len:song().len});setMode('score')},i);await p.waitForTimeout(650);await p.evaluate(i=>{bs.s=i===4?7:4;setMode('build')},i);await p.waitForTimeout(500)}
+  // every pad a song uses has a place for its light
+  assert.deepEqual(await p.evaluate(()=>BUILD.flatMap(b=>b.parts[0].ev.filter(e=>!Number.isFinite(padXs[e.n])))),[])},
+ async 'build a song in three counts three'(p){
+  await p.evaluate(()=>{setMode('build');bs.s=4;bsLoad(0);window.ck_=[];const o=click;click=(t,h)=>{ck_.push([Math.round((t-now())*0),h]);o(t,h)};setBpm(180);bsPlay()});await p.waitForFunction(()=>ck_.length>=9);
+  assert.deepEqual(await p.evaluate(()=>ck_.slice(0,9).map(x=>x[1])),[true,false,false,true,false,false,true,false,false])},
  async 'sheet music: follows your loop, and reads with you'(p){
   await p.evaluate(()=>{addLayer([[0,60,4],[4,64,4],[8,67,8],[16,72,16]].map(([s,n,d])=>E(s,n,d)),'Tune');setMode('score')});assert.match(await p.textContent('#line'),/Tune, written out/);
   assert.deepEqual(await p.evaluate(()=>scMusic().staves.map(t=>t.items.map(i=>i.v)).flat()),[4,4,8,16]);

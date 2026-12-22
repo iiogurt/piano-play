@@ -1,7 +1,10 @@
 "use strict";
 /* ---------- Build a Song: learn four parts, press each onto the record, then play over them ---------- */
 const PN=['Beat','Bass','Chords','Melody'],half=(a,inst,d)=>a.map(([s,n,l])=>E(s,n,l||d,{inst})),bars=a=>a.flatMap((ch,i)=>ch.map(n=>E(i*16,n,14,{inst:'pad'})));
-const CM=[60,64,67],GM_=[59,62,67];
+const CM=[60,64,67],GM_=[59,62,67],FM=[60,65,69],FLO=[57,60,65],CLO=[55,60,64],DLO=[57,62,66],AMI=[57,60,64],EMI=[55,59,64],EM_=[56,59,64],BM_=[54,59,63],DM_=[62,66,69],AM_=[61,64,69],BMI=[62,66,71],FSM=[61,66,69],GD=[62,67,71];
+const BLUES=[...'CCCCFFCCGFCG'],chords=(a,st)=>a.flatMap((ch,i)=>ch.map(n=>E(i*st,n,st-(st>8?2:1),{inst:'pad'})));
+/* notes one after another, as [note, steps]; note 0 is a rest. A tune that starts before the bar has its pickup at the end, where the loop comes round */
+const run=(a,s=0)=>a.flatMap(([n,d])=>{const o=n?[E(s,n,d-(d>2?.5:.25))]:[];s+=d;return o});
 const BUILD=[
 {t:'Ode to Joy',bpm:76,len:64,parts:[
  {len:32,ev:two([D(0,0),D(4,1),D(8,0),D(12,1)])},
@@ -12,7 +15,39 @@ const BUILD=[
  {len:32,ev:two([D(0,0),D(4,1),D(8,0),D(10,0),D(12,1)])},
  {len:128,ev:half([0,1,2,3,4,5,6].flatMap(b=>[[b*16,48],[b*16+8,55]]).concat([[112,55],[120,50]]),'bass',7)},
  {len:128,ev:bars([CM,CM,CM,CM,CM,CM,CM,GM_])},
- {len:128,ev:half([[4,60],[8,64],[12,65],[16,67,14],[36,60],[40,64],[44,65],[48,67,14],[68,60],[72,64],[76,65],[80,67,7],[88,64,7],[96,60,7],[104,64,7],[112,62,14]],'piano',3.5)}]}];
+ {len:128,ev:half([[4,60],[8,64],[12,65],[16,67,14],[36,60],[40,64],[44,65],[48,67,14],[68,60],[72,64],[76,65],[80,67,7],[88,64,7],[96,60,7],[104,64,7],[112,62,14]],'piano',3.5)}]},
+{t:'Canon in D',bpm:66,len:128,about:'Eight chords that go round and round, by Johann Pachelbel.',parts:[
+ {len:32,ev:two([D(0,0),D(4,8),D(8,5),D(12,8)])},
+ {len:128,ev:half([50,45,47,42,43,50,43,45].flatMap((n,i)=>[[i*8,n],[i*8+64,n]]).sort((a,b)=>a[0]-b[0]),'bass',7)},
+ {len:128,ev:chords([DM_,AM_,BMI,FSM,GD,DM_,GD,AM_,DM_,AM_,BMI,FSM,GD,DM_,GD,AM_],8)},
+ {len:128,ev:run([[78,8],[76,8],[74,8],[73,8],[71,8],[69,8],[71,8],[73,8],[74,4],[78,4],[81,4],[79,4],[78,4],[74,4],[78,4],[76,4],[74,4],[71,4],[74,4],[69,4],[67,4],[71,4],[69,4],[67,4]])}]},
+{t:'Jingle Bells',bpm:100,len:128,about:'The beat needs both hands: two pads at once.',parts:[
+ {len:32,ev:two([D(0,0),D(0,8),D(4,1),D(8,0),D(8,8),D(12,1)])},
+ {len:128,ev:half([[48,55],[48,55],[48,55],[48,55],[41,48],[48,55],[50,43],[43,50]].flatMap(([a,b],i)=>[[i*16,a],[i*16+8,b]]),'bass',7)},
+ {len:128,ev:chords([CM,CM,CM,CM,FM,CM,GM_,GM_],16)},
+ {len:128,ev:run([[64,4],[64,4],[64,8],[64,4],[64,4],[64,8],[64,4],[67,4],[60,6],[62,2],[64,16],[65,4],[65,4],[65,6],[65,2],[65,4],[64,4],[64,4],[64,2],[64,2],[64,4],[62,4],[62,4],[64,4],[62,8],[67,8]])}]},
+{t:'Clementine',bpm:92,len:96,about:'Your first song in three: count one, two, three.',parts:[
+ {len:24,ev:[D(0,0),D(4,2),D(8,2),D(12,0),D(16,2),D(20,2)]},
+ {len:96,ev:half([41,41,41,48,48,41,48,41].map((n,i)=>[i*12,n]),'bass',11)},
+ {len:96,ev:chords([FM,FM,FM,CM,CM,FM,CM,FM],12)},
+ {len:96,ev:run([[65,4],[60,4],[69,2],[69,2],[69,4],[65,4],[65,2],[69,2],[72,4],[72,4],[70,2],[69,2],[67,8],[67,2],[69,2],[70,4],[70,4],[69,2],[67,2],[69,4],[65,4],[65,2],[69,2],[67,4],[60,4],[64,2],[67,2],[65,8],[65,2],[65,2]])}]},
+{t:'God Rest Ye Merry',bpm:104,len:128,about:'An old carol in E minor.',parts:[
+ {len:32,ev:two([D(0,6),D(4,5),D(8,6),D(10,6),D(12,5)])},
+ {len:128,ev:half([[40,47],[40,47],[48,45],[47,42],[45,52],[43,50],[40,47],[50,45]].flatMap(([a,b],i)=>[[i*16,a],[i*16+8,b]]),'bass',7)},
+ {len:128,ev:chords([EMI,EMI,CLO,BM_,AMI,GM_,EMI,DLO],16)},
+ {len:128,ev:run([[64,4],[71,4],[71,4],[69,4],[67,4],[66,4],[64,4],[62,4],[64,4],[66,4],[67,4],[69,4],[71,12],[71,4],[72,4],[69,4],[71,4],[72,4],[74,4],[76,4],[71,4],[69,4],[67,4],[64,4],[66,4],[67,4],[69,12],[64,4]])}]},
+{t:'Greensleeves',bpm:96,len:96,about:'A slow dance in three, with a black key that gives it its colour.',parts:[
+ {len:24,ev:[D(0,0),D(4,8),D(8,5),D(12,0),D(16,8),D(20,5)]},
+ {len:96,ev:half([45,48,43,43,41,45,40,40].map((n,i)=>[i*12,n]),'bass',11)},
+ {len:96,ev:chords([AMI,CM,GM_,GM_,FLO,AMI,EM_,EM_],12)},
+ {len:96,ev:run([[72,8],[74,4],[76,6],[77,2],[76,4],[74,8],[71,4],[67,6],[69,2],[71,4],[72,8],[69,4],[69,6],[68,2],[69,4],[71,8],[68,4],[64,8],[69,4]])}]},
+{t:'Midnight Blues',bpm:100,len:192,about:'Twelve bars, the pattern behind a century of songs. The tune was written for this app.',parts:[
+ {len:32,ev:two([D(0,0),D(0,2),D(4,1),D(4,2),D(8,0),D(8,2),D(12,1),D(12,2)])},
+ {len:192,ev:half(BLUES.flatMap((q,b)=>({C:[48,52,55,57],F:[41,45,48,50],G:[43,47,50,52]})[q].map((n,i)=>[b*16+i*4,n])),'bass',3.5)},
+ {len:192,ev:chords(BLUES.map(q=>({C:[60,64,70],F:[60,63,69],G:[59,65,67]})[q]),16)},
+ {len:192,ev:run([[60,2],[63,2],[64,4],[67,4],[70,4],[67,12],[0,4],[0,4],[67,2],[65,2],[63,2],[60,6],[0,16],
+  [60,2],[63,2],[65,4],[67,4],[69,4],[65,12],[0,4],[0,4],[67,2],[65,2],[63,2],[60,6],[0,16],
+  [67,4],[65,4],[62,4],[65,4],[65,4],[63,4],[60,8],[60,12],[0,4],[59,4],[62,4],[67,8]])}]}];
 BUILD.forEach(b=>b.parts.forEach(p=>{const m=new Map();p.ev.forEach(e=>{if(!m.has(e.s))m.set(e.s,[]);m.get(e.s).push(e)});p.g=[...m].sort((a,b)=>a[0]-b[0]).map(([s,ev])=>({s,ev}))}));
 const bs={s:0,p:0,st:'learn',i:0,got:new Set(),hits:new Set(),rings:[],y:0,fb:'',fl:0,known:false,wait:0};
 const song=()=>BUILD[bs.s],part=()=>song().parts[bs.p],pc=n=>n%12;
@@ -22,7 +57,7 @@ function bsLoad(from){if(tr.on)go(false);const n=clamp(from??cfg.build[song().t]
 const low=()=>PN[bs.p].toLowerCase();
 function bsSay(){
  const what=['Play the pads where the lights land.','Play the low notes, one at a time.','Play all three keys of each chord.','Now the tune itself.'][bs.p];
- say(bs.st==='learn'?`${song().t}, part ${bs.p+1} of 4: the ${low()}. ${what} Each light waits for you, in any octave.`
+ say(bs.st==='learn'?`${bs.p||!song().about?'':song().about+' '}${song().t}, part ${bs.p+1} of 4: the ${low()}. ${what} Each light waits for you${bs.p?', in any octave':''}.`
  :bs.st==='play'?(bs.p<3?`Now in time. Play each light as it reaches the line. Seven in ten presses the ${low()} onto your record.`:'Your band is playing. Play the melody over it, your own way. This take goes on the record.')
  :bs.st==='pressed'?`The ${low()} is on your record. Listen to it, then go on when you are ready.`
  :'That is your song, with your melody on top. Balance it with the faders, then put it on the shelf.')}
@@ -38,11 +73,11 @@ function bsHit(n,v,drums=false){
  for(let k=k0-1;k<=k0+1;k++)for(const g of P_.g){const a=g.s+k*P_.len,off=(pos-a)*SD;if(a>=0&&Math.abs(off)<.17&&g.ev.some(fits)&&!bs.hits.has(a+':'+id)&&(!best||Math.abs(off)<Math.abs(best.off)))best={a,off}}
  bs.fl=1;bs.fb=!best?'':Math.abs(best.off)<.06?'On time':best.off<0?'A touch early':'A touch late';if(best)bs.hits.add(best.a+':'+id)}
 function bsPress(){bs.rings=bs.rings.slice(0,bs.p);bs.rings.push(bsRing(bs.p));if(!demo){cfg.build[song().t]=Math.max(cfg.build[song().t]||0,bs.p+1);saveCfg()}bsStage('pressed');faders();bsSay();ctl();hint()}
-function bsPlay(){if(tr.on)go(false);if(bs.p===3)bs.rings=bs.rings.slice(0,3);bsStage('play');faders();go(true,16);bsSay();hint()}
+function bsPlay(){if(tr.on)go(false);if(bs.p===3)bs.rings=bs.rings.slice(0,3);bsStage('play');faders();go(true,barOf(LEN));bsSay();hint()}
 function bsNext(){if(tr.on)go(false);bs.p++;bsStage('learn');bsSay();hint()}
 function bsFire(s,t,step){
  bs.rings.forEach((l,i)=>l.ev.forEach(e=>e.s===s&&playEv(e,t,l.v,cfg.chL[i])));
- if(bs.st!=='play')return;const P_=part();if(bs.p<3&&s%4===0)click(t,s%16===0);
+ if(bs.st!=='play')return;const P_=part();if(bs.p<3&&s%4===0)click(t,s%barOf(LEN)===0);
  if(demo)P_.g.forEach(g=>{if(g.s===step%P_.len)setTimeout(()=>{if(demo&&mode==='build')g.ev.forEach(e=>e.drum?pad(e.n,.8,true):auto(e.n,e.d*SD*900))},Math.max(0,(t-now())*1000))});
  if(bs.p<3){if(step>=P_.len&&step%P_.len===4){const k=Math.floor(step/P_.len)-1,all=P_.ev.length,n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length;
    if(n>=all*.7)bsPress();else say(n?`${n} of ${all} in time. Keep going, or choose Slower.`:'Listen to the click, and play each light as it reaches the line.')}
@@ -68,9 +103,9 @@ function dBuild(dt){
  if(play&&bs.p<3){const pos=(heard()-tr.t0)/SD,k=Math.max(0,Math.floor(pos/P_.len)),n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length/P_.ev.length;c.strokeStyle=LC[bs.p];c.lineWidth=3;c.beginPath();c.arc(cx,cy,R*(.91-bs.p*.095),-Math.PI/2,-Math.PI/2+n*TAU);c.stroke()}
  if(bs.st==='pressed'||bs.st==='done')return;
  const y0=H-24,pps=rh*.046,tgt=P_.g[bs.i]?.s??0;bs.y=ease(bs.y,tgt,dt,6);const pos=play?(heard()-tr.t0)/SD:bs.y;
- for(let q=Math.ceil(pos/4)*4;q<pos+rh/pps;q+=4){c.strokeStyle=IVORY;c.globalAlpha=q%16?.05:.14;c.lineWidth=1;const y=y0-(q-pos)*pps;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.globalAlpha=1;
+ for(let q=Math.ceil(pos/4)*4;q<pos+rh/pps;q+=4){c.strokeStyle=IVORY;c.globalAlpha=q%barOf(LEN)?.05:.14;c.lineWidth=1;const y=y0-(q-pos)*pps;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.globalAlpha=1;
  if(play){c.strokeStyle='#e0a884';c.lineWidth=1.5;c.beginPath();c.moveTo(0,y0);c.lineTo(W,y0);c.stroke()}
- padXs=[0,1].map(padX);const seen=play?[0,1,2].flatMap(k=>{const o=(Math.max(0,Math.floor(pos/P_.len)-(pos%P_.len<3?1:0))+k)*P_.len;return P_.g.map(g=>[g.s+o,g])}):P_.g.slice(bs.i).map(g=>[g.s,g]);
+ padXs=PADS.map((_,i)=>padX(i));const seen=play?[0,1,2].flatMap(k=>{const o=(Math.max(0,Math.floor(pos/P_.len)-(pos%P_.len<3?1:0))+k)*P_.len;return P_.g.map(g=>[g.s+o,g])}):P_.g.slice(bs.i).map(g=>[g.s,g]);
  for(const[s,g]of seen){const y=y0-(s-pos)*pps;if(y<T||s<pos-2.5)continue;const on=!play&&g===P_.g[bs.i],fade=clamp((y-T)/50,0,1)*(s<pos?clamp(1-(pos-s)/2.5,0,1):1);
   for(const e of g.ev){const id=e.drum?e.n:pc(e.n);if(play?bs.hits.has(s+':'+id):on&&bs.got.has(id))continue;
    const x=e.drum?padXs[e.n]:keyX(onScreen(e.n)),r=on||play?14:12,col=e.drum?PC[e.n]:'#e0a884';
@@ -78,7 +113,7 @@ function dBuild(dt){
    if(e.d>4){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r);c.lineTo(x,Math.max(T,y-(e.d-1)*pps));c.stroke()}
    circ(x,y,r,on?IVORY:col);if(!e.drum)txt(nm(e.n),x,y+1,16,'#2a1d18','center',SERIF);c.globalAlpha=1}}
  bs.fl=Math.max(0,bs.fl-dt*1.1);const mx=W>700?W*.6:W*.36;
- if(play&&pos<0)txt(String(Math.min(4,Math.ceil(-pos/4))),mx,T+rh*.42,64,IVORY,'center',SERIF);
+ if(play&&pos<0)txt(String(Math.min(barOf(LEN)/4,Math.ceil(-pos/4))),mx,T+rh*.42,64,IVORY,'center',SERIF);
  else if(bs.fl>0&&bs.fb){c.globalAlpha=Math.min(1,bs.fl*2);txt(bs.fb,W>700?mx:cx,W>700?T+rh*.3:cy-R-20,W>700?26:20,IVORY,'center',SERIF);c.globalAlpha=1}
 }
 
@@ -89,9 +124,11 @@ function keyOf(ls){
  const w=Array(12).fill(0),bass=Array(12).fill(0),ev=ls.filter(l=>!l.mute).flatMap(l=>l.ev.filter(e=>!e.drum));if(!ev.length)return{k:0,minor:false,none:true};
  const lo=Math.min(...ev.map(e=>e.n));ev.forEach(e=>{w[pc(e.n)]+=e.d;if(e.n<lo+12)bass[pc(e.n)]+=e.d*(e.s===0?3:1)});
  let best=0,top=-1;for(let k=0;k<12;k++){const v=MAJ.reduce((a,i)=>a+w[(k+i)%12],0)+.12*(w[k]+w[(k+7)%12]+w[(k+9)%12])+.1*(bass[k]+bass[(k+9)%12]);if(v>top+1e-6){top=v;best=k}}
+ /* a blues mixes the major and minor third over a home chord with a flat seventh, which looks like the key a fourth up */
+ const h=ev.filter(e=>e.s===0).sort((a,b)=>a.n-b.n)[0],r=h?pc(h.n):-1;if((r===best||r===(best+7)%12)&&[3,4,10].every(i=>w[(r+i)%12]>0))return{k:r,minor:false,blues:true};
  const mi=(best+9)%12;return{k:best,minor:bass[mi]+w[mi]*.5>bass[best]+w[best]*.5}}
-const keyName=q=>q.minor?NN[(q.k+9)%12]+' minor':NN[q.k]+' major';
-const fits=()=>(fp.full?MAJ:PEN).map(i=>(fp.k.k+i)%12);
+const keyName=q=>q.blues?NN[q.k]+' blues':q.minor?NN[(q.k+9)%12]+' minor':NN[q.k]+' major';
+const fits=()=>(fp.k.blues?fp.full?[0,3,4,5,7,9,10]:[0,3,5,7,10]:fp.full?MAJ:PEN).map(i=>(fp.k.k+i)%12);
 function fpSay(){fp.k=keyOf(layers);fp.sig='';say(fp.k.none?'Your record has no notes yet, so these are the keys of C major. Record a bass line or chords on Loop Vinyl to change them.':`Your record is in ${keyName(fp.k)}. Every glowing key fits it, and the brightest belong to the chord playing now. The glow fades as you find your way.`)}
 function chordNow(){if(!tr.on)return[];const p=phase()*LEN,o=new Set();layers.forEach(l=>{if(!l.mute)l.ev.forEach(e=>{if(!e.drum&&((p-e.s+LEN)%LEN)<e.d)o.add(pc(e.n))})});return[...o]}
 function chordName(s){for(let r=0;r<12;r++)for(const[th,nm_]of[[4,''],[3,' minor']]){const t=[r,(r+th)%12,(r+7)%12];if(t.every(x=>s.includes(x))&&s.every(x=>t.includes(x)))return NN[r]+(nm_||' major')}return''}
@@ -114,7 +151,7 @@ function dFree(dt){
 
 /* ---------- Record Shelf: finished music, each with a cover drawn from its notes ---------- */
 let shelf=[],sel_=null,spare=null,sure=0;
-try{const s=JSON.parse(localStorage.getItem('piano-play-shelf'));if(Array.isArray(s))shelf=s.filter(r=>r&&typeof r.name==='string'&&[32,64,128].includes(r.len)&&r.bpm>0&&Array.isArray(r.layers)&&r.layers.every(l=>Array.isArray(l.ev)))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('piano-play-shelf'));if(Array.isArray(s))shelf=s.filter(r=>r&&typeof r.name==='string'&&LENS.includes(r.len)&&r.bpm>0&&Array.isArray(r.layers)&&r.layers.every(l=>Array.isArray(l.ev)))}catch(e){}
 const saveShelf=()=>{if(frozen)return false;try{localStorage.setItem('piano-play-shelf',JSON.stringify(shelf));return true}catch(e){return false}};
 const picked=()=>shelf.find(r=>r.id===sel_)||null,copy=x=>JSON.parse(JSON.stringify(x));
 function addShelf(r){
@@ -147,7 +184,8 @@ function rename(v){const r=picked();v=v.trim();if(r&&v){r.name=v;saveShelf()}she
 function swap(r){spare=layers.length?{layers,bpm:cfg.bpm,len:cfg.len}:null;layers=r.layers;cfg.bpm=r.bpm;cfg.len=r.len;save();saveCfg();if(mode==='vinyl'){if(tr.on)go(false);setTempo(cfg.bpm);setLen(cfg.len)}faders()}
 function newRecord(){swap({layers:[],bpm:cfg.bpm,len:32});say('A blank record. Press Record a layer to begin. The last one is under More if you want it back.')}
 function bringBack(){if(spare){swap(spare);toast('Your last record is back.')}}
-function longer(){if(cfg.len>=128)return;if(tr.on)go(false);layers.forEach(l=>{l.ev=tile(l.ev,cfg.len,cfg.len*2)});cfg.len*=2;setLen(cfg.len);save();saveCfg();toast(`Your record is now ${cfg.len/16} bars long.`)}
+const canLong=()=>LENS.includes(cfg.len*2)&&barOf(cfg.len*2)===barOf(cfg.len);
+function longer(){if(!canLong())return;if(tr.on)go(false);layers.forEach(l=>{l.ev=tile(l.ev,cfg.len,cfg.len*2)});cfg.len*=2;setLen(cfg.len);save();saveCfg();toast(`Your record is now ${cfg.len/barOf(cfg.len)} bars long.`)}
 const SF={sback:()=>{saveBackup();shSay()},keepit:()=>{if(addShelf({name:`Record ${shelf.length+1}`,bpm:cfg.bpm,len:cfg.len,layers}))toast('On the shelf. You can rename it there.')},
  sbuild:()=>setMode('build'),svinyl:()=>setMode('vinyl'),sexp:()=>{const r=picked();exportMidi(r.layers,r.bpm,r.len,r.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'record')},
  sopen:()=>{const r=copy(picked());setMode('vinyl');swap(r);say(`${r.name} is on the turntable. Changes here leave the one on the shelf as it was.`)},

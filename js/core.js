@@ -1,5 +1,5 @@
 "use strict";
-const VERSION='0.6.0';
+const VERSION='0.7.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
 const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';
@@ -29,6 +29,8 @@ const P={tone:.7,space:.3,echo:.1,wobble:.05};
 const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,nights:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},rel:'',backed:0,koi:0,best:0,stat:{},songs:{},real:false,done:[]};
 try{const o=JSON.parse(localStorage.getItem('piano-play'));if(o&&typeof o==='object')for(const k in cfg)if(typeof o[k]===typeof cfg[k]&&Array.isArray(o[k])===Array.isArray(cfg[k]))cfg[k]=o[k]}catch(e){}
 /* your own record, set aside while a session plays its backing. Nothing may be saved over it meanwhile. */
+/* a step is a sixteenth note. The length of a record also says how it counts: these three have three beats to a bar, the rest four */
+const LENS=[24,32,48,64,96,128,192],barOf=n=>[24,48,96].includes(n)?12:16;
 let held_=null;
 /* set while a backup is being restored, so nothing saves over it before the page reloads */
 let frozen=false;
