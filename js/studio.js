@@ -84,12 +84,12 @@ function bsHit(n,v,drums=false){
  if(bs.st!=='play'||!tr.on||bs.p===3)return;
  const pos=(heard()-tr.t0)/SD,k0=Math.floor(pos/P_.len);let best=null;
  for(let k=k0-1;k<=k0+1;k++)for(const g of P_.g){const a=g.s+k*P_.len,off=(pos-a)*SD;if(a<0||Math.abs(off)>=.17)continue;for(const e of g.ev)if(same(e)&&!bs.hits.has(a+':'+ide(e))){const far=Math.abs(off)*100+Math.abs(e.n-n)*.001;if(!best||far<best.far)best={a,off,far,e,g}}}
- bs.fl=1;bs.fb=!best?'':Math.abs(best.off)<.06?'On time':best.off<0?'A touch early':'A touch late';if(best)for(const e of best.g.ev)if(e===best.e||same(e)&&twin(e,best.e))bs.hits.add(best.a+':'+ide(e))}
+ bs.fl=1;bs.fb=!best?'':Math.abs(best.off)<.06?'On time':best.off<0?'A touch early':'A touch late';if(best)steady(best.off);if(best)for(const e of best.g.ev)if(e===best.e||same(e)&&twin(e,best.e))bs.hits.add(best.a+':'+ide(e))}
 function bsPress(){bs.rings=bs.rings.slice(0,bs.p);bs.rings.push(bsRing(bs.p));if(!demo){cfg.build[song().t]=Math.max(cfg.build[song().t]||0,bs.p+1);saveCfg()}bsStage('pressed');faders();bsSay();ctl();hint()}
 function bsPlay(){if(tr.on)go(false);if(bs.p===3)bs.rings=bs.rings.slice(0,3);if(bs.p===4)bs.rings=bandRings();bsStage('play');faders();go(true,barOf(LEN));bsSay();hint()}
 /* sort a two-handed take into its hands: by the written note it answers, or else by pitch */
 function bsTwo(end){
- const ev=collect(end-LOOP-.1,end-.1,end-LOOP).filter(e=>!e.drum),W_=part().ev,l=W_.filter(e=>e.hand==='l').map(e=>e.n),r=W_.filter(e=>e.hand==='r').map(e=>e.n),mid=(Math.max(...l)+Math.min(...r))/2;
+ const ev=pass(end).filter(e=>!e.drum),W_=part().ev,l=W_.filter(e=>e.hand==='l').map(e=>e.n),r=W_.filter(e=>e.hand==='r').map(e=>e.n),mid=(Math.max(...l)+Math.min(...r))/2;
  const gap=(a,b)=>{const d=Math.abs(a-b);return Math.min(d,LEN-d)},hand=e=>W_.filter(w=>pc(w.n)===pc(e.n)&&gap(w.s,e.s)<3).sort((a,b)=>gap(a.s,e.s)-gap(b.s,e.s)||Math.abs(a.n-e.n)-Math.abs(b.n-e.n))[0]?.hand||(e.n<mid?'l':'r');
  const h={l:[],r:[]};ev.forEach(e=>h[hand(e)].push(e));bs.rings=[bs.rings[0],{name:'Left hand',v:.8,ev:h.l},bs.rings[2],{name:'Right hand',v:.9,ev:h.r}];
  if(!demo){cfg.build[song().t]=4;saveCfg()}bsStage('done');faders();bsSay();ctl();hint()}
@@ -98,9 +98,9 @@ function bsFire(s,t,step){
  bs.rings.forEach((l,i)=>!l.mute&&l.ev.forEach(e=>e.s===s&&playEv(e,t,l.v,cfg.chL[i])));
  if(bs.st!=='play')return;const P_=part();if(bs.p<3&&s%4===0)click(t,s%barOf(LEN)===0);
  if(demo)P_.g.forEach(g=>{if(g.s===step%P_.len)setTimeout(()=>{if(demo&&mode==='build')g.ev.forEach(e=>e.drum?pad(e.n,.8,true):auto(e.n,e.d*SD*900))},Math.max(0,(t-now())*1000))});
- if(bs.p!==3){if(step>=P_.len&&step%P_.len===4){const k=Math.floor(step/P_.len)-1,all=P_.ev.length,n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length;
-   if(n>=all*.7)bs.p===4?bsTwo(t-4*SD):bsPress();else say(n?`${n} of ${all} in time. Keep going, or choose Slower.`:bs.p===4?'Listen to the drums, and play each light as it reaches the line. Slower helps.':'Listen to the click, and play each light as it reaches the line.')}
- }else if(s===0&&step>=LEN){const ev=collect(t-LOOP-.1,t-.1,t-LOOP).filter(e=>!e.drum);if(ev.length>=P_.g.length/2){bs.rings.push({name:'Melody',v:.9,ev});bsStage('done');faders();bsSay();ctl()}else say('Take your time. The band goes round again, and records you when you play.')}}
+ if(bs.p!==3){const g_=Math.max(4,Math.ceil((late()+.17)/SD));if(step>=P_.len&&step%P_.len===g_){const k=Math.floor(step/P_.len)-1,all=P_.ev.length,n=[...bs.hits].filter(h=>Math.floor(parseInt(h)/P_.len)===k).length;
+   if(n>=all*.7)bs.p===4?bsTwo(t-g_*SD):bsPress();else say(n?`${n} of ${all} in time. Keep going, or choose Slower.`:bs.p===4?'Listen to the drums, and play each light as it reaches the line. Slower helps.':'Listen to the click, and play each light as it reaches the line.')}
+ }else if(s===wait()&&step>=LEN){const ev=pass(t-s*SD).filter(e=>!e.drum);if(ev.length>=P_.g.length/2){bs.rings.push({name:'Melody',v:.9,ev});bsStage('done');faders();bsSay();ctl()}else say('Take your time. The band goes round again, and records you when you play.')}}
 function bsCtl(b,sel){
  const two=bs.p===3&&bs.st!=='play'?b('bboth','Try both hands'):bs.p===4&&bs.st!=='play'?b('bfull',bs.full?'Simpler left hand':'Fuller left hand')+b('bmel','Back to the melody'):'',skip=bs.p<3&&bs.st!=='pressed'?b('bskip','Let the app play this part'):'',tempo=b('slow','Slower')+`<span id="bpm">${bpm} BPM</span>`+b('fast','Faster');
  return sel('bsong','Song',BUILD.map(x=>x.t),bs.s)+(demo?'':

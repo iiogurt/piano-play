@@ -134,7 +134,7 @@ function sesHold(on){
  else{sesTake();tr.end=null;ses.own.layers=layers;layers=held_.layers;cfg.bpm=held_.bpm;cfg.len=held_.len;held_=null}}
 /* keep the pass that fits the backing best; later ones win a tie */
 function sesTake(t){
- const me=hist.filter(h=>!h.auto&&!h.drum&&h.t>=(ses.from||0)),end=t??tr.end;if(end==null)return;const ev=collect(end-LOOP-.1,end-.1,t!=null?t-LOOP:tr.t0,me);if(ev.length<3)return;
+ const me=hist.filter(h=>!h.auto&&!h.drum&&h.t>=(ses.from||0)),end=t??tr.end;if(end==null)return;const ev=t!=null?pass(end,me):collect(end-LOOP-.1,end+.1,tr.t0+late(),me);if(ev.length<3)return;
  const k=keyOf(ses.own.layers.slice(0,3)).k,ok=ev.filter(e=>MAJ.some(i=>(k+i)%12===pc(e.n))).length,v=Math.min(24,ok)-2*(ev.length-ok);if(!ses.take||v>=ses.take.v)ses.take={v,ev}}
 function sesFinish(){
  setMode('tonight');const own=ses.own.layers,mine=own.length>3,all=mine?own:ses.take?[...own,{name:'You',v:.9,ev:ses.take.ev}]:null;let ok=false;

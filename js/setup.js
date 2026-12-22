@@ -17,14 +17,14 @@ function soundUi(){
 const CH=[['chKeys','Your playing'],['chDrums','Drums'],...[0,1,2,3,4,5].map(i=>[i,'Loop layer '+(i+1)])];
 $('#chs').innerHTML=CH.map(([k,t])=>`<label>${t}<select id="ch-${k}">${Array.from({length:16},(_,i)=>`<option${(typeof k==='number'?cfg.chL[k]:cfg[k])===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label>`).join('');
 $('#chs').onchange=e=>{const k=e.target.id.slice(3),v=+e.target.value;panic();if(k in cfg)cfg[k]=v;else cfg.chL[+k]=v;saveCfg()};
-$('#setb').onclick=()=>{stopDemo();soundUi();careUi();dlg.showModal()};
+$('#setb').onclick=()=>{stopDemo();soundUi();careUi();tmSum();dlg.showModal()};
 $('#set-x').onclick=()=>dlg.close();
 dlg.onclose=()=>{teach=null;teachSay('')};
 $('#conn').onclick=()=>{audio();connect()};
 $('#min').onchange=e=>{cfg.input=e.target.value;saveCfg();ports()};
 $('#mout').onchange=e=>{panic();cfg.out=e.target.value;saveCfg();ports()};
 dlg.addEventListener('change',async e=>{
- if(e.target.name==='snd'){audio();panic();cfg.studio=e.target.value==='st';saveCfg();if(cfg.studio&&!midi)await connect();soundUi()}
+ if(e.target.name==='snd'){audio();panic();cfg.studio=e.target.value==='st';saveCfg();if(cfg.studio&&!midi)await connect();soundUi();tmSum()}
  if(e.target.id==='fwd'){panic();cfg.fwd=e.target.checked;saveCfg()}
  if(e.target.id==='clk'){if(tr.on&&studio())send([e.target.checked?0xFA:0xFC]);cfg.clock=e.target.checked;saveCfg()}
 });
