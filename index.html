@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piano Play</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@500;700&family=Noto+Music&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<header><nav aria-label="Scenes"></nav><button id="setb">Set up</button></header>
+<main>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="top"><div><h1></h1><p id="line" aria-live="polite"></p></div><div id="ctl"></div></div>
+<div id="live" hidden></div>
+<div id="toast" role="status"></div>
+</main>
+<section id="dock" aria-label="Virtual controller, simplified">
+<div id="hw">
+<div id="pads"></div><div id="knobs"></div><div id="faders"></div>
+<div id="acts">
+<select id="inst" aria-label="Keyboard sound"><option value="piano">Piano</option><option value="bass">Bass</option><option value="pluck">Pluck</option><option value="pad">Soft pad</option></select>
+<button class="act" id="od" aria-label="Octave down">−</button><button class="act" id="ou" aria-label="Octave up">+</button>
+</div></div>
+<div id="keys"></div>
+</section>
+</div>
+<dialog id="set" aria-labelledby="set-h">
+<h2 id="set-h">Set up</h2>
+<h3>Your controller</h3>
+<p id="mstat" role="status">Not connected. You can use the on-screen keyboard without it.</p>
+<div class="row"><button id="conn">Connect KeyLab</button><label>Listen to <select id="min"></select></label></div>
+<p>The keys work straight away. If pads, knobs or faders do the wrong thing, teach them once.</p>
+<div class="row"><button class="soft" id="t-pads">Teach pads</button><button class="soft" id="t-ctl">Teach knobs and faders</button><button class="soft" id="t-skip" hidden>Skip this one</button><button class="soft" id="t-reset">Forget what I taught</button></div>
+<p id="teach" role="status"></p>
+<h3>Sound</h3>
+<label class="opt"><input type="radio" name="snd" id="s-in" value="in"><span><b>Built-in sound</b><br>Nothing else needs to be open.</span></label>
+<label class="opt"><input type="radio" name="snd" id="s-st" value="st"><span><b>Studio sound</b><br>Notes go to Ableton Live or an Arturia instrument, which makes the sound.</span></label>
+<div id="stu">
+<div class="row"><label>Send to <select id="mout"></select></label><button id="test">Send a test note</button><button class="soft" id="panic">Stop all notes</button></div>
+<label class="opt"><input type="checkbox" id="fwd"><span>Pass on what I play. Turn this off if Ableton or Arturia already listens to the KeyLab directly, or you will hear every note twice.</span></label>
+<label class="opt"><input type="checkbox" id="clk"><span>Send the tempo, so Ableton can follow it.</span></label>
+<details><summary>MIDI channels</summary><p>Each loop layer has its own channel, so each can have its own instrument in Ableton.</p><div class="chs" id="chs"></div></details>
+</div>
+<details><summary>One-time setup on your Mac</summary><ol><li>Open Audio MIDI Setup (press Command and Space, then type its name).</li><li>In the Window menu choose Show MIDI Studio, then double-click IAC Driver.</li><li>Tick Device is online and close the window.</li><li>Come back here, press Connect KeyLab, then choose the IAC Driver under Send to.</li></ol></details>
+<details><summary>Play through Analog Lab, Pigments or Pure SUB</summary><ol><li>Open the instrument as its own app.</li><li>Open its Audio MIDI Settings and tick only IAC Driver under MIDI devices. Leave the KeyLab unticked.</li><li>Press Send a test note above.</li></ol><p>One open instrument receives every channel, so loop layers will share its sound. For a different sound on each layer, use Ableton.</p></details>
+<details><summary>Play through Ableton Live</summary><ol><li>In Live's Settings, open Link, Tempo &amp; MIDI.</li><li>For the IAC Driver input turn on Track, and Sync if Live should follow this app's tempo. For the KeyLab input turn Track off.</li><li>Make a MIDI track and drag an Arturia plugin onto it.</li><li>Set MIDI From to IAC Driver and pick a channel: 1 for your playing, 10 for drums, 2 to 7 for the loop layers.</li><li>Set Monitor to In, so the track always sounds.</li></ol><p>Live Lite has 8 tracks, which is enough for your playing, drums and six layers.</p></details>
+<div class="row" style="justify-content:flex-end"><button id="set-x">Done</button></div>
+</dialog>
+<script src="js/core.js"></script>
+<script src="js/midi.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/loops.js"></script>
+<script src="js/input.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/app.js"></script>
+<script src="js/setup.js"></script>
+</body>
+</html>
