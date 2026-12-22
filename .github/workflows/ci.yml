@@ -1,7 +1,7 @@
 name: Test and publish
 on:
   push:
-    branches: ['**']
+    branches: [main]   # other branches are tested by their pull request
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -18,7 +18,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # This download sometimes hangs, so stop it after two minutes and try again.
+      - name: Install Chromium
+        run: |
+          for i in 1 2 3; do timeout -k 10 120 npx playwright install --with-deps chromium && exit 0; done
+          exit 1
       - run: npm test
   website:
     # Only the default branch is published. Pushes skip this until GitHub Pages is turned on.
