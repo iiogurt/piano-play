@@ -16,7 +16,7 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 | Pulse | Rhythm on the drum pads |
 | Echo | Playing back what you hear |
 | Touch | Playing soft and loud on purpose |
-| Build a Song | The beat, bass, chords and melody of eight songs, then playing over your own band, with one hand or both |
+| Build a Song | The beat, bass, chords and melody of eight songs, then playing over your own band, with one hand or both. Also your own songs, from MIDI files |
 | Loop Vinyl | Recording and layering loops |
 | Free Play | Improvising with the notes that fit your record |
 | Sheet Music | Reading, from the music you made yourself |
@@ -45,7 +45,7 @@ The app can send notes to Ableton Live or an Arturia instrument over the Mac's I
 
 Loops can also leave as a file: **Loop Vinyl**, then **Export MIDI**, then drag the file into Live.
 
-Progress, loops and settings are saved in the browser on this computer only. **Set up**, then **Save a backup**, puts everything in one file.
+Progress, loops, imported songs and settings are saved in the browser on this computer only. **Set up**, then **Save a backup**, puts everything in one file.
 
 ## Code
 
@@ -58,6 +58,7 @@ Plain scripts with no build step, loaded in this order:
 - `js/input.js` on-screen and computer keyboard, pads, knobs, faders
 - `js/scenes.js` the first six scenes
 - `js/studio.js` Build a Song, Free Play and Record Shelf
+- `js/files.js` importing MIDI files as songs
 - `js/train.js` Echo, Touch and Sound Match
 - `js/evening.js` Tonight and Sheet Music
 - `js/app.js` navigation, buttons, drawing loop

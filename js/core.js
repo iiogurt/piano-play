@@ -1,5 +1,5 @@
 "use strict";
-const VERSION='0.9.0';
+const VERSION='0.10.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
 const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';
@@ -35,3 +35,7 @@ let held_=null;
 /* set while a backup is being restored, so nothing saves over it before the page reloads */
 let frozen=false;
 const saveCfg=()=>{if(frozen)return;try{localStorage.setItem('piano-play',JSON.stringify(held_?{...cfg,bpm:held_.bpm,len:held_.len}:cfg))}catch(e){}};
+/* checks for anything read from storage or a file */
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),fin=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,whole=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,pick_=(o,f)=>Object.fromEntries(Object.entries(isObj(o)?o:{}).filter(([k,v])=>f(k,v)));
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function opts(el,list,val){el.replaceChildren(...list.map(([v,t])=>{const o=new Option(t,v);o.selected=v===val;return o}))}

@@ -4,7 +4,6 @@ const dlg=$('#set');
 addEventListener('DOMContentLoaded',()=>careUi());
 function midiStatus(s){$('#mstat').textContent=s;if(ck.on)ckStatus(s)}
 function teachSay(s,on){$('#teach').textContent=s;$('#t-skip').hidden=!on}
-function opts(el,list,val){el.replaceChildren(...list.map(([v,t])=>{const o=new Option(t,v);o.selected=v===val;return o}))}
 function setupLists(ins=[],outs=[]){
  opts($('#min'),[['auto','Find it for me'],...ins.map(p=>[p.name,p.name])],ins.some(p=>p.name===cfg.input)?cfg.input:'auto');
  opts($('#mout'),outs.length?[...(outPort?[]:[['','Choose a destination']]),...outs.map(p=>[p.name,p.name+(isLoop(p)?' (recommended)':'')])]:[['','Nothing found yet']],outPort?.name||'');
