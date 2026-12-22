@@ -10,6 +10,7 @@ const sway=(f,p=0)=>rm?0:Math.sin(time*f+p);
 const glow=(x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,col+Math.round(a*255).toString(16).padStart(2,'0'));g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(0,0,W,H)};
 const fall=(...st)=>{const g=c.createLinearGradient(0,0,0,H);st.forEach(([p,k])=>g.addColorStop(p,k));c.fillStyle=g;c.fillRect(0,0,W,H)};
 const ring=(x,y,r,col,w=1,a=1)=>{c.globalAlpha=clamp(a,0,1);c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);c.stroke();c.globalAlpha=1};
+const seed=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5;return v-Math.floor(v)};
 const grow=p=>1-Math.pow(1-clamp(p,0,1),3);
 
 /* koi */
@@ -92,7 +93,7 @@ function poppy(x,y,r,f){
 function dGarden(dt){
  const rh=H-T;fall([0,'#271a2b'],[.5,'#4c2c40'],[.86,'#a8685f'],[1,'#a8685f']);
  const sr=Math.min(W,rh*1.6)*.17,sx=W*.78,sy=T+rh*.4;glow(sx,sy,sr*3.4,'#f0cdb4',.3);circ(sx,sy,sr,'#f0dcc8');
- for(let i=0;i<26;i++){c.globalAlpha=.25+.25*sway(.7,i*2);circ((i*.383%1)*W,((i*.217)%.45)*H,i%3?.9:1.4,IVORY)}c.globalAlpha=1;
+ for(let i=0;i<26;i++){c.globalAlpha=.25+.25*sway(.7,i*2);circ(seed(i,1)*W,seed(i,2)*H*.5,i%3?.9:1.4,IVORY)}c.globalAlpha=1;
  hill(H-rh*.36,rh*.05,'#7d4a57',1);hill(H-rh*.26,rh*.045,'#5c344a',3.4);hill(H-rh*.17,rh*.03,'#40243a',.4);
  const S=SONGS[gd.s],gy=H-rh*.1,ppb=rh*.2;gd.b=ease(gd.b,S.at[gd.i]??S.at[S.at.length-1]+3,dt,4.5);
  c.lineCap='round';c.strokeStyle='#2c1829';c.lineWidth=1.3;for(let i=0;i<W/11;i++){const x=i*11+(i*7%9),h=rh*(.05+(i*13%10)*.009);c.beginPath();c.moveTo(x,gy+14);c.quadraticCurveTo(x,gy-h*.5,x+4+sway(.8,i*.3)*4,gy-h);c.stroke()}
@@ -138,22 +139,26 @@ function dCrit(dt){
 }
 
 /* vinyl */
-function dVinyl(dt){
- fall([0,'#431a21'],[1,'#25090f']);const rh=H-T,R=Math.min(W*.4,rh*.7),cx=W/2,cy=T+rh*.09+R,ph=phase();glow(cx-R*.6,cy-R*.8,W*.5,'#b0565a',.32);
+/* a record: each layer is a ring, and a note sounds as it reaches the needle at the top */
+function record(cx,cy,R,ls,ph,steps,label){
  for(let i=6;i>0;i--){c.fillStyle='#0a030526';c.beginPath();c.arc(cx+R*.05,cy+R*.07,R*(1+i*.018),0,TAU);c.fill()}
  circ(cx,cy,R,'#0f0c0d');for(let r=.36;r<.985;r+=.016)ring(cx,cy,R*r,'#3a3334',.7,.75);
  if(c.createConicGradient){const g=c.createConicGradient(-.9,cx,cy),L='#ffffff';[[0,'00'],[.06,'24'],[.13,'00'],[.5,'00'],[.56,'1c'],[.63,'00'],[1,'00']].forEach(([p,a])=>g.addColorStop(p,L+a));circ(cx,cy,R,g)}
  ring(cx,cy,R,'#6a5557',1);
- layers.forEach((l,i)=>{const r=R*(.91-i*.095);c.globalAlpha=l.mute?.16:.35+.65*l.v;c.strokeStyle=LC[i];c.lineCap='round';
-  l.ev.forEach(e=>{const u=((e.s/32-ph)%1+1)%1,a=-u*TAU-Math.PI/2,near=tr.on&&!l.mute?Math.max(0,(u-.95)/.05):0,len=clamp((e.d||.1)/32*TAU,.02,1.2),rr=r+(e.drum?(e.n%3-1)*R*.018:((e.n%12)-6)*R*.0045);
-   c.lineWidth=R*(.017+near*.02);c.beginPath();c.arc(cx,cy,rr,a-len,a);c.stroke();if(tr.on&&!l.mute&&u<dt/LOOP*1.6)burst(cx,cy-rr,LC[i],1)})});c.globalAlpha=1;
- if(rec){c.strokeStyle=IVORY;c.lineWidth=2;c.beginPath();c.arc(cx,cy,R+12,-Math.PI/2,-Math.PI/2+(rec.on?ph:1)*TAU);c.stroke()}
+ ls.forEach((l,i)=>{const r=R*(.91-i*.095);c.globalAlpha=l.mute?.16:.35+.65*l.v;c.strokeStyle=LC[i];c.lineCap='round';
+  l.ev.forEach(e=>{const u=((e.s/steps-ph)%1+1)%1,a=-u*TAU-Math.PI/2,near=tr.on&&!l.mute?Math.max(0,(u-.95)/.05):0,len=clamp((e.d||.1)/steps*TAU,.02,1.2),rr=r+(e.drum?(e.n%3-1)*R*.018:((e.n%12)-6)*R*.0045);
+   c.lineWidth=R*(.017+near*.02);c.beginPath();c.arc(cx,cy,rr,a-len,a);c.stroke();if(tr.on&&!l.mute&&u<.027/LOOP)burst(cx,cy-rr,LC[i],1)})});c.globalAlpha=1;
  const q=R*.3;circ(cx,cy,q,'#e9dfcf');ring(cx,cy,q*.93,'#8d3f48',1);ring(cx,cy,q*.34,'#c9b9a6',1);
- c.save();c.translate(cx,cy);c.rotate(ph*TAU);txt('Piano Play',0,-q*.58,q*.235,'#35141a','center',SERIF);txt(`${cfg.bpm} BPM`,0,q*.6,Math.max(9,q*.15),'#35141a');c.restore();circ(cx,cy,R*.018,'#25090f');
+ c.save();c.translate(cx,cy);c.rotate(ph*TAU);c.font=`600 20px "${SERIF}",Didot,serif`;txt(label,0,-q*.56,Math.min(q*.235,q*1.35/c.measureText(label).width*20),'#35141a','center',SERIF);txt(`${bpm} BPM`,0,q*.6,Math.max(9,q*.15),'#35141a');c.restore();circ(cx,cy,R*.018,'#25090f');
  const px=cx+R*1.12,py=cy-R*.74,nx=cx+2,ny=cy-R*.93;c.lineJoin='round';
  for(const[o,col,w]of[[5,'#12050899',5],[0,'#cfc6bb',4],[-1,'#fffaf0',1.2]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(px+o,py+o);c.bezierCurveTo(cx+R*.8,cy-R*1.02+o,cx+R*.4,cy-R*1.03+o,nx+14+o,ny-3+o);c.stroke()}
  c.save();c.translate(nx+4,ny);c.rotate(-.2);c.fillStyle='#e9e2d6';c.beginPath();c.roundRect(-6,-7,24,12,2);c.fill();c.fillStyle='#dcb473';c.fillRect(-6,3,3,7);c.restore();
  circ(px,py,R*.085,'#1a0b0e');ring(px,py,R*.085,'#cfc6bb',1.2);circ(px,py,R*.04,'#cfc6bb')}
+function dVinyl(dt){
+ fall([0,'#431a21'],[1,'#25090f']);const rh=H-T,R=Math.min(W*.4,rh*.7),cx=W/2,cy=T+rh*.09+R,ph=phase();glow(cx-R*.6,cy-R*.8,W*.5,'#b0565a',.32);
+ record(cx,cy,R,layers,ph,LEN,'Piano Play');
+ if(rec){c.strokeStyle=IVORY;c.lineWidth=2;c.beginPath();c.arc(cx,cy,R+12,-Math.PI/2,-Math.PI/2+(rec.on?ph:1)*TAU);c.stroke()}
+}
 
 /* sculpture */
 const MIS=[['Play three keys at the same time to hear a chord.','chord'],['Turn the Tone knob right down. The sound softens and the lines grow smooth.','tone'],['Turn Space up. The form opens out, and the sound gets a bigger room.','space'],['Hit four different pads to change its colour.','pads'],['Push any fader to the top and watch its bead travel outward.','fader'],['Play one soft key, then one hard. Press low on a key, or hold Shift, for hard.','vel']];
@@ -188,7 +193,7 @@ function realLive(){const n=RL.findIndex((_,i)=>!cfg.done[i]);$('#live').innerHT
 $('#live').onchange=e=>{const m=/^rl-(\d)$/.exec(e.target.id);if(m){cfg.done[m[1]]=e.target.checked;saveCfg();realLive();$('#'+e.target.id).focus({preventScroll:true})}};
 function live(){
  if(cfg.real)return realLive();
- const w=LS[lv.k][1],want=i=>i===w?' want':'';let h=`<div class="bar"><button id="l-play" aria-pressed="${tr.on}">${tr.on?'Stop':'Play'}</button><button data-a="cap" class="${want('cap')}">Capture</button><span>${cfg.bpm} BPM</span></div><div class="grid">`;
+ const w=LS[lv.k][1],want=i=>i===w?' want':'';let h=`<div class="bar"><button id="l-play" aria-pressed="${tr.on}">${tr.on?'Stop':'Play'}</button><button data-a="cap" class="${want('cap')}">Capture</button><span>${bpm} BPM</span></div><div class="grid">`;
  h+=trk.map(k=>`<div class="hd" style="--c:${k.c}">${k.n}</div>`).join('')+'<div class="hd" style="--c:#b9b4aa">Scene</div>';
  for(let r=0;r<3;r++){h+=trk.map((k,i)=>k.clips[r]?`<button class="clip${k.play===r?' play':''}${k.q===r?' queue':''}${want(`c${i}-${r}`)}" style="--c:${k.c}" data-a="c${i}-${r}">${k.play===r?'■':'▶'} ${k.clips[r].n}</button>`:'<div class="empty"></div>').join('')+`<button class="sc${want('s'+r)}" data-a="s${r}" aria-label="Launch scene ${r+1}">▶ ${r+1}</button>`}
  h+=trk.map((k,i)=>`<button class="arm${k.arm?' on':''}${want('arm'+i)}" data-a="arm${i}" aria-pressed="${k.arm}">${k.arm?'Armed':'Arm'}</button>`).join('')+'<div class="empty"></div></div>';

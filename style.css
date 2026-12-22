@@ -100,3 +100,24 @@ select option{background:var(--panel);color:var(--ivory)}
 #ver{color:var(--soft)}
 @media(max-width:700px){#ctl{justify-content:flex-start}#ctl button,#ctl select{padding:0 12px}nav button{padding:6px 10px}#setb{margin-right:12px;padding:0 13px}#live .grid{grid-template-columns:repeat(4,minmax(0,1fr)) 50px}#live .grid>*{padding:4px 6px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#shelf{position:absolute;inset:auto 0 0;display:flex;gap:30px;align-items:flex-end;overflow-x:auto;overflow-y:hidden;padding:18px max(20px,3vw) 0;background:linear-gradient(#5b3a25,#3d2517) bottom/100% 52px no-repeat;scrollbar-width:thin;scrollbar-color:#8a6242 transparent}
+#shelf::before{content:"";position:absolute}
+#shelf .rec{position:relative;flex:none;width:var(--s);border:0;padding:0;background:none;text-align:left;transition:margin .7s cubic-bezier(.3,.7,.2,1)}
+#shelf .sleeve{position:relative;display:block;height:var(--s);box-shadow:0 0 0 1px #0004,6px 4px 16px #0009}
+#shelf svg{display:block;width:100%;height:100%}
+#shelf .disc{position:absolute;left:3%;top:3%;width:calc(var(--s)*.94);height:calc(var(--s)*.94);transition:translate .7s cubic-bezier(.3,.7,.2,1)}
+#shelf .play .disc{translate:46% 0;animation:spin var(--t) linear infinite}
+#shelf .play{margin-right:calc(var(--s)*.46)}
+#shelf .nm{display:block;height:52px;padding:15px 4px 0;color:#f2dfc9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 17px/1.3 var(--serif)}
+#shelf .sel .nm{color:#fff}
+#shelf .sel .sleeve{box-shadow:0 0 0 1px #dcb473,6px 4px 16px #0009}
+#shelf .rec:focus-visible{outline-offset:4px}
+#shelf .none{flex:none;width:var(--s);height:var(--s);margin-bottom:52px;border:1px dashed #8a6242}
+@keyframes spin{to{rotate:360deg}}
+#ctl input[type=text]{min-height:44px;width:200px;border:1px solid var(--line);border-radius:3px;background:#13101266;color:var(--ivory);padding:0 14px;font:500 16px "Instrument Sans",sans-serif}
+#keys .fit{background:color-mix(in srgb,var(--acc) calc(var(--fit,1)*34%),#f6f1e7)}
+#keys .tone{background:color-mix(in srgb,var(--acc) calc(var(--fit,1)*78%),#f6f1e7)}
+#keys .b.fit{background:color-mix(in srgb,var(--acc) calc(var(--fit,1)*48%),#2a2428)}
+#keys .b.tone{background:color-mix(in srgb,var(--acc) calc(var(--fit,1)*82%),#2a2428)}
+#keys .on.on{background:var(--acc);color:var(--ebony)}
+#ctl #more{width:112px}

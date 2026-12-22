@@ -38,7 +38,7 @@ const T={
   assert.equal(r.pd.n,3);assert(r.pd.drum);assert(!r.key.drum);assert.equal(r.tone,1);assert.equal(r.v,0);assert.equal(r.teach,null);
   await p.reload();assert.equal(await p.evaluate(()=>cfg.pads['2:43']),3)},
  async 'exports a valid MIDI file'(p){
-  await p.evaluate(()=>setMode('vinyl'));const[d]=await Promise.all([p.waitForEvent('download'),p.click('#exp')]);
+  await p.evaluate(()=>setMode('vinyl'));const[d]=await Promise.all([p.waitForEvent('download'),p.selectOption('#more','1')]);
   const b=require('fs').readFileSync(await d.path());assert.equal(b.toString('latin1',0,4),'MThd');assert.equal(b.readUInt16BE(10),4);
   let o=14,n=0;while(o<b.length){assert.equal(b.toString('latin1',o,o+4),'MTrk');const len=b.readUInt32BE(o+4),e=o+8+len;
    let q=o+8,t=0,on=0;while(q<e){let v=0,x;do{x=b[q++];v=v<<7|x&127}while(x&128);t+=v;const s=b[q++];if(s===255){const ty=b[q++],l=b[q++];q+=l;if(ty===47)assert.equal(q,e)}else{on+=s>>4===9?1:-1;q+=2}}
@@ -59,11 +59,45 @@ const T={
   await p.evaluate(()=>setMode('ableton'));await p.click('#real');for(const i of[0,1,2])await p.click('#rl-'+i);
   for(const k of'asdfg')await p.keyboard.press(k);assert(await p.isChecked('#rl-3'));await p.waitForTimeout(900);if(shots)await p.screenshot({path:shots+'/real.png'});
   await p.click('#setb');await p.click('#s-st');if(shots)await p.screenshot({path:shots+'/set.png'})},
- async 'demos run'(p){for(const m of['garden','pulse','sculpture','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(2500)}},
+ async 'build a song: learn, press, perform, shelve'(p){
+  // play along with the audio clock, as a person does; page timers drift away from it on a busy machine
+  await p.evaluate(()=>{setMode('build');window.onBeat=(gs,hit)=>{const q=[...gs],f=()=>{while(q.length&&heard()>=tr.t0+q[0].s*SD)hit(q.shift());if(q.length)setTimeout(f,4)};f()}});
+  const learn=()=>p.evaluate(()=>{for(let i=0;i<200&&!bs.known;i++){const g=part().g[bs.i];g.ev.forEach(e=>{if(e.drum)pad(e.n);else{noteOn(e.n+12);noteOff(e.n+12)}})}return bs.known});
+  assert(await learn());assert.equal(await p.evaluate(()=>LEN),64);
+  // in time: play the beat with a timer, dropping one note
+  await p.evaluate(()=>setBpm(180));await p.click('#bplay');
+  await p.evaluate(()=>{onBeat(part().g.slice(1),g=>pad(g.ev[0].n))});
+  await p.waitForFunction(()=>bs.st==='pressed',null,{timeout:25000});assert.match(await p.textContent('#line'),/beat is on your record/);assert.equal(await p.evaluate(()=>cfg.bpm),96);
+  await p.click('#bnext');assert(await learn());await p.click('#bskip');await p.click('#bnext');assert(await learn());await p.click('#bskip');await p.click('#bnext');assert(await learn());
+  await p.evaluate(()=>setBpm(180));await p.click('#bplay');
+  await p.evaluate(()=>{onBeat(part().g,g=>{noteOn(g.ev[0].n);setTimeout(()=>noteOff(g.ev[0].n),120)})});
+  await p.waitForFunction(()=>bs.st==='done',null,{timeout:25000});
+  const m=await p.evaluate(()=>({n:bs.rings.map(r=>r.name),s:bs.rings[3].ev.map(e=>e.s),want:part().g.map(g=>g.s)}));assert.deepEqual(m.n,['Beat','Bass','Chords','Melody']);assert.deepEqual(m.s,m.want);
+  await p.click('#bshelf');assert.equal(await p.evaluate(()=>mode+shelf.length+picked().name),'shelf1Ode to Joy')},
+ async 'shelf: play, rename, open, remove, survives reload'(p){
+  await p.click('nav [data-m=vinyl]');await p.click('#keepit');await p.evaluate(()=>{const r=copy(shelf[0]);r.id-=5000;r.bpm=120;r.name='Second';shelf.push(r);saveShelf()});
+  await p.reload();await p.click('nav [data-m=shelf]');assert.equal(await p.locator('#shelf .rec').count(),2);
+  await p.locator('#shelf .rec').nth(1).click();assert(await p.evaluate(()=>tr.on&&bpm===120&&cfg.bpm===96));
+  await p.fill('#rname','<b>Evening</b> asdf');await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>shelf[1].name),'<b>Evening</b> asdf');assert.equal(await p.locator('#shelf b').count(),0);
+  await p.click('#sopen');assert.equal(await p.textContent('#bpm'),'120 BPM');assert.equal(await p.evaluate(()=>mode),'vinyl');
+  await p.selectOption('#more','4');assert.equal(await p.textContent('#bpm'),'96 BPM');
+  await p.click('nav [data-m=shelf]');await p.click('#sdel');assert.equal(await p.evaluate(()=>shelf.length),2);await p.click('#sdel');assert.equal(await p.evaluate(()=>shelf.length),1);
+  await p.click('#sdel');await p.click('#sdel');assert(await p.isVisible('#sbuild'))},
+ async 'free play finds the key and fades the glow'(p){
+  await p.evaluate(()=>setMode('free'));assert.match(await p.textContent('#line'),/A minor/);await p.click('#go');await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(()=>fp.ch),'A minor');assert(await p.evaluate(()=>kEl[60].classList.contains('tone')&&kEl[62].classList.contains('fit')&&!kEl[61].classList.contains('fit')));
+  const k=await p.evaluate(()=>[[60,64,67,60],[62,66,69,62],[57,60,64,57],[52,55,59,52]].map(c=>keyName(keyOf([{ev:c.map((n,i)=>E(i*4,i?n:n-12,4))}]))));assert.deepEqual(k,['C major','D major','A minor','E minor']);
+  await p.evaluate(()=>{for(let i=0;i<80;i++){noteOn(69);noteOff(69)}});assert.equal(await p.evaluate(()=>fp.g),0);await p.click('#glow');assert.equal(await p.evaluate(()=>fp.g),1);
+  await p.click('#catch');assert.equal(await p.evaluate(()=>layers.length),4)},
+ async 'longer records and old saves'(p){
+  await p.evaluate(()=>{localStorage.setItem('piano-play-loops',JSON.stringify([{name:'Old',v:.7,ev:[{s:0,n:60,d:2,inst:'piano'}]}]));localStorage.setItem('piano-play',JSON.stringify({bpm:100,best:7}))});await p.reload();
+  assert.deepEqual(await p.evaluate(()=>[layers[0].name,cfg.len,cfg.best,bpm]),['Old',32,7,100]);await p.evaluate(()=>setMode('vinyl'));await p.selectOption('#more','2');
+  assert.deepEqual(await p.evaluate(()=>layers[0].ev.map(e=>e.s)),[0,32]);await p.evaluate(()=>{setMode('pulse');addLayer(beat(),'B',32)});assert.equal(await p.evaluate(()=>layers[1].ev.length),40);assert.equal(await p.evaluate(()=>LEN),32)},
+ async 'demos run'(p){for(const m of['garden','pulse','build','free','sculpture','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(1700)}},
 };
 (async()=>{
- const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;const all=Object.entries(T);
+ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});let bad=0;const all=Object.entries(T).filter(([n])=>!process.argv[2]||n.includes(process.argv[2]));
  const run=async([n,f])=>{const x=await b.newContext({viewport:{width:1280,height:860}}),p=await x.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(8000);
   try{await p.addInitScript(fake);await p.goto(URL_);await f(p);assert.deepEqual(errs,[]);console.log('ok   '+n)}catch(e){bad++;console.log('FAIL '+n+'\n     '+String(e.message).slice(0,500),errs)}await x.close()};
- while(all.length)await Promise.all(all.splice(0,3).map(run));
+ while(all.length)await Promise.all(all.splice(0,4).map(run));
  await b.close();process.exit(bad?1:0)})();
