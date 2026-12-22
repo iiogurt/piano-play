@@ -13,7 +13,7 @@ const bassL=()=>[[0,45],[6,45],[8,45],[14,43],[16,41],[22,41],[24,43],[30,43]].m
 const chordL=()=>[[0,[57,60,64]],[16,[53,57,60]],[24,[55,59,62]]].flatMap(([s,c])=>c.map(n=>E(s,n,s?7:14,{inst:'pad'})));
 let layers=[{name:'Beat',v:.8,ev:beat()},{name:'Bass',v:.8,ev:bassL()},{name:'Chords',v:.8,ev:chordL()}];
 try{const s=JSON.parse(localStorage.getItem('piano-play-loops'));if(Array.isArray(s)&&s.every(l=>Array.isArray(l.ev)))layers=s}catch(e){}
-const save=()=>{if(held_)return;try{localStorage.setItem('piano-play-loops',JSON.stringify(layers))}catch(e){}};
+const save=()=>{if(held_||frozen)return;try{localStorage.setItem('piano-play-loops',JSON.stringify(layers))}catch(e){}};
 let hist=[],rec=null;
 /* the layers the faders control: the current record, the song being built, or the one on the shelf */
 const deck=()=>mode==='build'?bs.rings:mode==='shelf'?picked()?.layers||[]:layers;

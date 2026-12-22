@@ -144,6 +144,37 @@ const T={
   // leaving halfway, by reload, loses nothing either; and a session without playing makes no empty record
   await p.evaluate(()=>{setMode('tonight');sesPlan();ses.done=false;sesStart();ses.k=3;sesGo()});await p.reload();assert.deepEqual(await p.evaluate(()=>[layers[0].name,cfg.bpm,cfg.len,cfg.nights.n]),['Mine',111,32,1]);
   await p.evaluate(()=>{sesStart();ses.k=3;sesGo();sesNext()});assert.match(await p.textContent('#line'),/no record tonight/);assert.equal(await p.evaluate(()=>shelf.length),1)},
+ async 'factory knobs and faders work untaught, and knobs that send steps'(p){
+  const r=await p.evaluate(async()=>{await connect();fk.tx(0xB0,74,127);fk.tx(0xB0,73,0);fk.tx(0xB0,77,64);const a=[P.tone,layers[0].v,Math.round(P.wobble*127)];cfg.rel='main';fk.tx(0xB0,74,54);const b=P.tone;cfg.rel='alt1';fk.tx(0xB0,74,126);const c=P.tone;cfg.rel='alt2';fk.tx(0xB0,74,21);return[a,b,c,P.tone].flat().map(x=>+x.toFixed(2))});
+  assert.deepEqual(r,[1,0,64,.9,.88,.93])},
+ async 'keylab check: factory layout'(p){
+  await p.evaluate(()=>{cfg.pads={'3:3':1};cfg.cc={'9:9':'k-tone'};setMode('koi');window.miss=JSON.stringify(cfg.stat)});await p.click('#setb');await p.click('#ck-go');await p.click('#ck-main');const ask=()=>p.textContent('#ck-ask'),tx=(...m)=>p.evaluate(m=>m.forEach(x=>fk.tx(...x)),m);
+  assert.match(await ask(),/lowest/);await tx([0x90,33,80],[0x80,33,0]);assert.match(await p.textContent('#ck-note'),/one octave up.*Oct− and Oct\+/);await tx([0x90,21,80],[0x80,21,0]);assert.match(await ask(),/highest/);await tx([0x90,108,80]);await tx([0x90,60,20]);await tx([0x90,60,110]);
+  await p.evaluate(()=>fk.a.inputs.get('KeyLab 88 mk3 DAW').onmidimessage({data:new Uint8Array([0x99,40,90])}));assert.match(await p.textContent('#ck-note'),/controlling a music program.*User program/);
+  await tx([0x99,44,90],[0x99,36,90],[0x99,41,90]);assert.match(await ask(),/first knob/);await tx(...[...Array(12).keys()].map(i=>[0xB0,74,i*4]));await p.waitForFunction(()=>/first fader/.test(document.querySelector('#ck-ask').textContent));
+  await tx([0xB0,73,10],[0xB0,73,40],[0xB0,73,70]);await p.waitForFunction(()=>/pedal/.test(document.querySelector('#ck-ask').textContent));await tx([0xB0,64,127],[0xB0,64,0]);
+  assert.match(await ask(),/ready/);const rep=await p.inputValue('#ck-rep');assert.match(rep,/Keys: A0 to C8, channel 1\nStrength: soft 20, loud 110\nPads: factory.*\nKnobs: factory layout, channel 1\nFaders: factory/);
+  assert.deepEqual(await p.evaluate(()=>[cfg.pads,cfg.cc,cfg.rel,JSON.stringify(cfg.stat)===miss]),[{},{},'',true]);await p.click('#ck-x');await p.evaluate(()=>{fk.tx(0x90,60,99)});assert(await p.evaluate(()=>60 in held&&!fk.a.inputs.get('KeyLab 88 mk3 DAW').onmidimessage))},
+ async 'keylab check: other layouts, wrong port, clashes'(p){
+  await p.evaluate(()=>{const d=fk.a.inputs.get('KeyLab 88 mk3 DAW');window.dx=(...m)=>d.onmidimessage({data:new Uint8Array(m)})});await p.click('#setb');await p.click('#ck-go');await p.click('#ck-main');
+  await p.evaluate(()=>{dx(0x90,21,70);dx(0x90,108,70);dx(0x90,60,70);dx(0x90,60,75);dx(0x90,50,70)});assert.match(await p.textContent('#ck-note'),/just like a piano key/);
+  await p.evaluate(()=>{for(const n of[60,61,62])dx(0x91,n,90);for(let i=0;i<12;i++)dx(0x91,60+i,90)});assert.match(await p.textContent('#ck-ask'),/first knob/);
+  for(let i=0;i<5;i++){await p.evaluate(i=>{for(let k=0;k<10;k++)dx(0xB0,20+Math.max(0,i-1),k%4?65:66)},i);await p.waitForTimeout(560)}assert.match(await p.textContent('#ck-ask'),/first fader/);
+  await p.click('#ck-skip');await p.click('#ck-skip');const rep=await p.inputValue('#ck-rep');assert.match(rep,/DAW \(switched/);assert.match(rep,/sending steps \(main\)/);assert.match(await p.textContent('#ck-note'),/nearly the same/);
+  assert.deepEqual(await p.evaluate(()=>[cfg.input,Object.keys(cfg.pads).length,cfg.pads['2:60'],cfg.rel,cfg.cc['1:20'],cfg.cc['1:23'],cfg.cc['1:73']]),['KeyLab 88 mk3 DAW',12,0,'main','k-tone','k-wobble','f-0'])},
+ async 'backup: round trip, undo, add records, refuses bad files'(p){
+  const put=(n,s)=>p.setInputFiles('#bk-file',{name:n,mimeType:'application/json',buffer:Buffer.from(s)}),all=()=>p.evaluate(()=>[layers.map(l=>l.name),shelf.map(r=>r.name),cfg.best,cfg.bpm]);
+  await p.evaluate(()=>{setMode('vinyl');setBpm(120);cfg.best=9;saveCfg();addLayer([E(0,60,4)],'Mine');addShelf({name:'First',bpm:90,len:32,layers})});await p.click('#setb');
+  const[d]=await Promise.all([p.waitForEvent('download'),p.click('#bk-save')]);assert.match(d.suggestedFilename(),/^piano-play-backup-\d{4}-\d\d-\d\d\.json$/);const file=require('fs').readFileSync(await d.path(),'utf8'),a=await all();assert.equal(await p.evaluate(()=>unsaved()),0);
+  await p.evaluate(()=>{layers=[];save();shelf=[];addShelf({name:'Later',bpm:80,len:32,layers:[{name:'x',v:.5,ev:[E(0,62,2)]}]});cfg.best=1;setBpm(70);saveCfg()});const b=await all();
+  await put('b.json',file);await p.waitForSelector('#bk-all');assert.match(await p.textContent('#bk-msg'),/1 record, 4 loop layers/);await Promise.all([p.waitForNavigation(),p.click('#bk-all')]);assert.deepEqual(await all(),a);
+  await p.click('#setb');await Promise.all([p.waitForNavigation(),p.click('#bk-undo')]);assert.deepEqual(await all(),b);
+  await p.click('#setb');assert(!await p.isVisible('#bk-undo'));await put('b.json',file);await p.waitForSelector('#bk-add');await Promise.all([p.waitForNavigation(),p.click('#bk-add')]);assert.deepEqual((await all())[1],['Later','First']);assert.equal((await all())[2],1);
+  await p.click('#setb');await put('x.json','{"hello":1}');await p.waitForFunction(()=>/not a Piano Play backup/.test(document.querySelector('#bk-msg').textContent));
+  const o=JSON.parse(file);o.settings.koi=99;o.settings.echo={l:7};o.settings.touch='x';o.settings.nights={n:-4};o.settings.pads={'1:60':'boom'};o.loops=[{name:'<img src=x onerror="window.pwned=1">',v:1,ev:[{s:0,n:60,d:2,inst:'nope'},{s:'a',n:60,d:1},{s:2,n:60,d:1e9}]}];o.shelf=[{id:5,name:'<b>x</b>',made:'"><script>',bpm:90,len:32,layers:o.loops},{id:'evil',len:32}];
+  await put('evil.json',JSON.stringify(o));await p.waitForSelector('#bk-all');await Promise.all([p.waitForNavigation(),p.click('#bk-all')]);
+  for(const m of await p.evaluate(()=>M.map(m=>m.id))){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(90)}await p.evaluate(()=>{setMode('shelf');go(true)});await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(()=>[window.pwned,layers[0].ev.length,layers[0].ev[0].inst,shelf.length,cfg.koi,Object.keys(cfg.pads).length]),[undefined,1,'piano',1,0,0])},
  async 'every scene draws without errors'(p){for(const m of await p.evaluate(()=>M.map(m=>m.id))){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(250)}},
  async 'demos run'(p){for(const m of['garden','pulse','build','free','echo','touch','match','sculpture','ableton']){await p.evaluate(m=>setMode(m),m);await p.waitForTimeout(100);await p.click('#demo');await p.waitForTimeout(1300)}},
 };

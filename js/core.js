@@ -1,5 +1,5 @@
 "use strict";
-const VERSION='0.5.0';
+const VERSION='0.6.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
 const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';
@@ -26,8 +26,10 @@ const P={tone:.7,space:.3,echo:.1,wobble:.05};
 
 
 /* saved settings and progress */
-const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,nights:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},koi:0,best:0,stat:{},songs:{},real:false,done:[]};
+const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,nights:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},rel:'',backed:0,koi:0,best:0,stat:{},songs:{},real:false,done:[]};
 try{const o=JSON.parse(localStorage.getItem('piano-play'));if(o&&typeof o==='object')for(const k in cfg)if(typeof o[k]===typeof cfg[k]&&Array.isArray(o[k])===Array.isArray(cfg[k]))cfg[k]=o[k]}catch(e){}
 /* your own record, set aside while a session plays its backing. Nothing may be saved over it meanwhile. */
 let held_=null;
-const saveCfg=()=>{try{localStorage.setItem('piano-play',JSON.stringify(held_?{...cfg,bpm:held_.bpm,len:held_.len}:cfg))}catch(e){}};
+/* set while a backup is being restored, so nothing saves over it before the page reloads */
+let frozen=false;
+const saveCfg=()=>{if(frozen)return;try{localStorage.setItem('piano-play',JSON.stringify(held_?{...cfg,bpm:held_.bpm,len:held_.len}:cfg))}catch(e){}};

@@ -115,14 +115,14 @@ function dFree(dt){
 /* ---------- Record Shelf: finished music, each with a cover drawn from its notes ---------- */
 let shelf=[],sel_=null,spare=null,sure=0;
 try{const s=JSON.parse(localStorage.getItem('piano-play-shelf'));if(Array.isArray(s))shelf=s.filter(r=>r&&typeof r.name==='string'&&[32,64,128].includes(r.len)&&r.bpm>0&&Array.isArray(r.layers)&&r.layers.every(l=>Array.isArray(l.ev)))}catch(e){}
-const saveShelf=()=>{try{localStorage.setItem('piano-play-shelf',JSON.stringify(shelf));return true}catch(e){return false}};
+const saveShelf=()=>{if(frozen)return false;try{localStorage.setItem('piano-play-shelf',JSON.stringify(shelf));return true}catch(e){return false}};
 const picked=()=>shelf.find(r=>r.id===sel_)||null,copy=x=>JSON.parse(JSON.stringify(x));
 function addShelf(r){
  if(!r.layers.length){toast('There is nothing on this record yet.');return false}
  const d=new Date(),rec_={id:Date.now(),made:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,name:r.name,bpm:r.bpm,len:r.len,layers:copy(r.layers.filter(l=>!l.mute))};
  if(!rec_.layers.length){toast('Every layer is muted. Turn one on first.');return false}
  shelf.unshift(rec_);if(!saveShelf()){shelf.shift();toast('This browser has no room left. Remove a record first.');return false}
- sel_=rec_.id;return true}
+ sel_=rec_.id;navigator.storage?.persist?.().catch(()=>{});return true}
 const PAL=[['#7a2e35','#f2ece1','#dcb473','#d99a94'],['#1d4644','#f2ece1','#dd8a68','#93bcc0'],['#cfa862','#2a1a16','#7a2e35','#f7efe0'],['#2b3157','#f2ece1','#aab6ea','#dcb473'],['#e8dfd0','#2a1f22','#a3443f','#4c6b69'],['#4d2c45','#f2ece1','#dba3aa','#aebf93']];
 function cover(r){
  const h=Math.floor(r.id/7)%997,p=PAL[h%6],kind=h%3,all=r.layers.flatMap((l,i)=>l.ev.map(e=>({...e,i}))),N=r.layers.length,f=x=>x.toFixed(1),pit=e=>e.drum?e.n/12:clamp((e.n-40)/44,0,1);
@@ -138,17 +138,17 @@ function shelfUi(){
  el.querySelectorAll('.nm').forEach((n,i)=>{n.textContent=shelf[i].name});el.scrollLeft=x;if(had)el.querySelector('.sel')?.focus({preventScroll:true})}
 function shMark(){document.querySelectorAll('#shelf .rec').forEach(b=>{const on=+b.dataset.id===sel_;b.classList.toggle('sel',on);b.classList.toggle('play',on&&tr.on);b.setAttribute('aria-pressed',on&&tr.on)})}
 function shReady(){if(!picked())sel_=shelf[0]?.id??null;const r=picked();if(r){setTempo(r.bpm);setLen(r.len)}sure=0}
-function shSay(){const r=picked();if(!r)return say('Your shelf is waiting for its first record. Finish a song in Build a Song, or make a loop on Loop Vinyl and put it here.');const n=r.layers.reduce((a,l)=>a+l.ev.length,0),[y,m,d]=r.made.split('-').map(Number);say(`${r.name}, made on ${new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}. ${r.layers.length} ${r.layers.length===1?'layer':'layers'}, ${n} notes. Its cover is drawn from them.`)}
+function shSay(){const r=picked();if(!r)return say('Your shelf is waiting for its first record. Finish a song in Build a Song, or make a loop on Loop Vinyl and put it here.');const n=r.layers.reduce((a,l)=>a+l.ev.length,0),[y,m,d]=r.made.split('-').map(Number);say(`${r.name}, made on ${new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}. ${r.layers.length} ${r.layers.length===1?'layer':'layers'}, ${n} notes. Its cover is drawn from them.${unsaved()>2?` ${unsaved()} records are not in a backup yet.`:''}`)}
 $('#shelf').onclick=e=>{const b=e.target.closest('.rec');if(!b)return;audio();const id=+b.dataset.id,same=id===sel_,was=tr.on;if(was)go(false);sel_=id;shReady();if(!same||!was)go(true);faders();shSay();ctl();shMark()};
 const esc=s=>s.replace(/[&<>"']/g,x=>`&#${x.charCodeAt(0)};`);
-function shCtl(b){const r=picked();return r?b('go',tr.on?'Stop':'Play','main')+`<input id="rname" type="text" maxlength="40" aria-label="Name of this record" value="${esc(r.name)}">`+b('sopen','Open on Loop Vinyl')+b('sexp','Export MIDI')+b('sdel',sure?'Press again to remove':'Remove'):b('sbuild','Build a song','main')+b('svinyl','Go to Loop Vinyl')}
+function shCtl(b){const r=picked();return r?b('go',tr.on?'Stop':'Play','main')+`<input id="rname" type="text" maxlength="40" aria-label="Name of this record" value="${esc(r.name)}">`+b('sopen','Open on Loop Vinyl')+b('sexp','Export MIDI')+b('sdel',sure?'Press again to remove':'Remove')+(unsaved()>2?b('sback','Save a backup'):''):b('sbuild','Build a song','main')+b('svinyl','Go to Loop Vinyl')}
 function rename(v){const r=picked();v=v.trim();if(r&&v){r.name=v;saveShelf()}shelfUi();shSay();ctl()}
 /* swap the record on Loop Vinyl, keeping the old one so it can come back */
 function swap(r){spare=layers.length?{layers,bpm:cfg.bpm,len:cfg.len}:null;layers=r.layers;cfg.bpm=r.bpm;cfg.len=r.len;save();saveCfg();if(mode==='vinyl'){if(tr.on)go(false);setTempo(cfg.bpm);setLen(cfg.len)}faders()}
 function newRecord(){swap({layers:[],bpm:cfg.bpm,len:32});say('A blank record. Press Record a layer to begin. The last one is under More if you want it back.')}
 function bringBack(){if(spare){swap(spare);toast('Your last record is back.')}}
 function longer(){if(cfg.len>=128)return;if(tr.on)go(false);layers.forEach(l=>{l.ev=tile(l.ev,cfg.len,cfg.len*2)});cfg.len*=2;setLen(cfg.len);save();saveCfg();toast(`Your record is now ${cfg.len/16} bars long.`)}
-const SF={keepit:()=>{if(addShelf({name:`Record ${shelf.length+1}`,bpm:cfg.bpm,len:cfg.len,layers}))toast('On the shelf. You can rename it there.')},
+const SF={sback:()=>{saveBackup();shSay()},keepit:()=>{if(addShelf({name:`Record ${shelf.length+1}`,bpm:cfg.bpm,len:cfg.len,layers}))toast('On the shelf. You can rename it there.')},
  sbuild:()=>setMode('build'),svinyl:()=>setMode('vinyl'),sexp:()=>{const r=picked();exportMidi(r.layers,r.bpm,r.len,r.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'record')},
  sopen:()=>{const r=copy(picked());setMode('vinyl');swap(r);say(`${r.name} is on the turntable. Changes here leave the one on the shelf as it was.`)},
  sdel:()=>{if(!sure){sure=1;setTimeout(()=>{if(sure){sure=0;if(mode==='shelf')ctl()}},3500);return}if(tr.on)go(false);shelf=shelf.filter(r=>r.id!==sel_);sel_=null;saveShelf();shReady();shelfUi();shSay();faders()}};

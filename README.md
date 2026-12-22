@@ -28,6 +28,7 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 ## Run it
 
 Open the app in **Chrome** (Safari has no MIDI support), press **Set up**, then **Connect KeyLab**.
+On a KeyLab mk3, press **Prog** and choose a User program. **Check my KeyLab** in Set up tests every kind of control in about two minutes.
 To use it offline, download the ZIP from the [latest release](https://github.com/iiogurt/piano-play/releases/latest) and open `index.html`. There is nothing to install.
 
 Computer keyboard: `A` to `;` for notes, the number row for pads, Shift to play harder.
@@ -44,7 +45,7 @@ The app can send notes to Ableton Live or an Arturia instrument over the Mac's I
 
 Loops can also leave as a file: **Loop Vinyl**, then **Export MIDI**, then drag the file into Live.
 
-Progress, loops and settings are saved in the browser on this computer only.
+Progress, loops and settings are saved in the browser on this computer only. **Set up**, then **Save a backup**, puts everything in one file.
 
 ## Code
 
@@ -60,6 +61,7 @@ Plain scripts with no build step, loaded in this order:
 - `js/train.js` Echo, Touch and Sound Match
 - `js/evening.js` Tonight and Sheet Music
 - `js/app.js` navigation, buttons, drawing loop
+- `js/care.js` KeyLab check, backup and restore
 - `js/setup.js` the Set up window
 
 To run the tests, see [Contributing](CONTRIBUTING.md). `mockups/` is the original prototype.

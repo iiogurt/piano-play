@@ -1,7 +1,8 @@
 "use strict";
 /* the Set up window */
 const dlg=$('#set');
-function midiStatus(s){$('#mstat').textContent=s}
+addEventListener('DOMContentLoaded',()=>careUi());
+function midiStatus(s){$('#mstat').textContent=s;if(ck.on)ckStatus(s)}
 function teachSay(s,on){$('#teach').textContent=s;$('#t-skip').hidden=!on}
 function opts(el,list,val){el.replaceChildren(...list.map(([v,t])=>{const o=new Option(t,v);o.selected=v===val;return o}))}
 function setupLists(ins=[],outs=[]){
@@ -16,7 +17,7 @@ function soundUi(){
 const CH=[['chKeys','Your playing'],['chDrums','Drums'],...[0,1,2,3,4,5].map(i=>[i,'Loop layer '+(i+1)])];
 $('#chs').innerHTML=CH.map(([k,t])=>`<label>${t}<select id="ch-${k}">${Array.from({length:16},(_,i)=>`<option${(typeof k==='number'?cfg.chL[k]:cfg[k])===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label>`).join('');
 $('#chs').onchange=e=>{const k=e.target.id.slice(3),v=+e.target.value;panic();if(k in cfg)cfg[k]=v;else cfg.chL[+k]=v;saveCfg()};
-$('#setb').onclick=()=>{stopDemo();soundUi();dlg.showModal()};
+$('#setb').onclick=()=>{stopDemo();soundUi();careUi();dlg.showModal()};
 $('#set-x').onclick=()=>dlg.close();
 dlg.onclose=()=>{teach=null;teachSay('')};
 $('#conn').onclick=()=>{audio();connect()};
@@ -31,7 +32,7 @@ $('#test').onclick=()=>{audio();if(!studio())return midiStatus('No destination y
 $('#panic').onclick=panic;
 $('#t-pads').onclick=()=>startTeach('pads');$('#t-ctl').onclick=()=>startTeach('ctl');
 $('#t-skip').onclick=()=>{if(teach){teach.i++;teachAsk()}};
-$('#t-reset').onclick=()=>{cfg.pads={};cfg.cc={};teach=null;saveCfg();teachSay('Forgotten. Pads are back to the standard layout.')};
+$('#t-reset').onclick=()=>{cfg.pads={};cfg.cc={};cfg.rel='';teach=null;saveCfg();teachSay('Forgotten. Pads, knobs and faders are back to the factory layout.')};
 addEventListener('pagehide',()=>{if(tr.on&&clocking())send([0xFC]);panic()});
 $('#ver').textContent='Version '+VERSION;
 setupLists();

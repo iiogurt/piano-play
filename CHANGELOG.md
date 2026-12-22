@@ -4,6 +4,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
+### Added
+
+- KeyLab check, in Set up: touch a few keys, pads, knobs and faders, and the app shows what works, sets up what it can and says how to fix the rest. It ends with a report you can copy.
+- Backup and restore, in Set up: everything you made and learned in one file. Restoring can replace everything or only add records, and can be undone.
+- Knobs and faders on a KeyLab mk3 in a User program work without teaching, using the numbers in its manual
+- Endless knobs that send steps instead of positions
+
+### Changed
+
+- Record Shelf reminds you when three or more records are not in a backup
+
 ## [0.5.0] - 2026-12-22
 
 ### Added
@@ -69,7 +82,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/iiogurt/piano-play/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/iiogurt/piano-play/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iiogurt/piano-play/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iiogurt/piano-play/compare/v0.2.0...v0.3.0
