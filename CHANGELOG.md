@@ -4,6 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
+### Added
+
+- Six songs in Build a Song: Canon in D, Jingle Bells, Clementine, God Rest Ye Merry, Greensleeves and Midnight Blues, a twelve-bar blues written for the app
+- Three beats to a bar: Clementine and Greensleeves count, loop, print and export in three-four
+- Free Play and Sheet Music recognise a blues, and light and write its notes
+
 ## [0.6.0] - 2026-12-22
 
 ### Added
@@ -82,7 +90,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/iiogurt/piano-play/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/iiogurt/piano-play/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/iiogurt/piano-play/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iiogurt/piano-play/compare/v0.3.0...v0.4.0

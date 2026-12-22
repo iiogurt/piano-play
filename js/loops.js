@@ -1,7 +1,7 @@
 "use strict";
-/* transport: 16 steps to a bar. cfg.bpm and cfg.len belong to the record on Loop Vinyl;
+/* transport: 16 steps to a bar, or 12 in three-four. cfg.bpm and cfg.len belong to the record on Loop Vinyl;
    bpm and LEN are what is playing now, which differs in Build a Song and on the shelf. */
-if(![32,64,128].includes(cfg.len))cfg.len=32;
+if(!LENS.includes(cfg.len))cfg.len=32;
 let bpm=cfg.bpm,LEN=cfg.len,SD=60/bpm/4,LOOP=SD*LEN;const tr={on:false,t0:0,step:0};
 function setTempo(b){b=clamp(b,50,180);const p=(now()-tr.t0)/SD;bpm=b;SD=60/b/4;LOOP=SD*LEN;if(tr.on)tr.t0=now()-p*SD}
 function setBpm(b){setTempo(b);if(mode!=='build'&&mode!=='shelf'){cfg.bpm=bpm;saveCfg()}}
@@ -18,7 +18,7 @@ let hist=[],rec=null;
 /* the layers the faders control: the current record, the song being built, or the one on the shelf */
 const deck=()=>mode==='build'?bs.rings:mode==='shelf'?picked()?.layers||[]:layers;
 function click(t,hi){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hi?1300:900;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.05)}
-function go(on,lead=0){audio();if(on===tr.on)return;if(on){tr.t0=now()+.1+lead*SD;tr.end=null}else tr.end=now();tr.on=on;for(let i=0;on&&i<lead;i+=4)click(now()+.1+i*SD,!i);tr.step=0;if(!on)rec=null;if(clocking())send([on?0xFA:0xFC],on?tr.t0-.005:now());ctl();if(mode==='shelf')shMark()}
+function go(on,lead=0){audio();if(on===tr.on)return;if(on){tr.t0=now()+.1+lead*SD;tr.end=null}else tr.end=now();tr.on=on;for(let i=0;on&&i<lead;i+=4)click(now()+.1+i*SD,i%barOf(LEN)===0);tr.step=0;if(!on)rec=null;if(clocking())send([on?0xFA:0xFC],on?tr.t0-.005:now());ctl();if(mode==='shelf')shMark()}
 const phase=()=>tr.on?Math.max(0,(now()-tr.t0)/LOOP)%1:0;
 const playEv=(e,t,v,ch)=>e.drum?drum(e.n,t,v):voice(e.n,.7,t,e.inst,e.d*SD,v,ch);
 const heard=()=>now()-(ac?.outputLatency||0);
@@ -26,6 +26,7 @@ const heard=()=>now()-(ac?.outputLatency||0);
 function collect(a,b,t0,src=hist){if(tr.on)t0+=now()-heard();return src.filter(h=>h.t>=a&&h.t<b).map(h=>({s:((Math.round((h.t-t0)/SD)%LEN)+LEN)%LEN,n:h.n,drum:h.drum,inst:h.inst,d:clamp(Math.round((h.d||.4)/SD*4)/4,.25,LEN)}))}
 function addLayer(ev,name,from=LEN){
  if(from>cfg.len){toast('This loop is longer than your record. Choose Make it longer under More first.');return false}
+ if(barOf(from)!==barOf(cfg.len)||cfg.len%from){toast(barOf(cfg.len)===12?'Your record has three beats to a bar, and this has four. Start a new record under More first.':'This does not fit the length of your record. Start a new record under More first.');return false}
  ev=tile(ev,from,cfg.len);
  if(layers.length>=6){toast('The record is full. Undo a layer first.');return false}
  layers.push({name:name||(ev.every(e=>e.drum)?'Drums ':'Loop ')+(layers.length+1),v:.8,ev});save();faders();ctl();return true}
@@ -58,6 +59,6 @@ function midiFile(ls,b=cfg.bpm,len=cfg.len){
  const chunk=(id,b)=>[...str(id),...be(b.length,4),...b],us=Math.round(6e7/b),END=len*120;
  const tk=(l,i)=>{const m=[];l.ev.forEach(e=>{const ch=(e.drum?cfg.chDrums:cfg.chL[i])-1,n=e.drum?GM[e.n]:e.n,a=e.s*120,b=Math.min(END,a+Math.max(20,Math.round(e.d*120)));m.push([a,1,[0x90|ch,n,Math.max(1,Math.round(l.v*110))]],[b,0,[0x80|ch,n,0]])});
   m.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);let t=0;const nm=str(l.name),o=[0,255,3,nm.length,...nm];m.forEach(([a,,d])=>{o.push(...vl(a-t),...d);t=a});return chunk('MTrk',[...o,...vl(END-t),255,47,0])};
- return new Uint8Array([...chunk('MThd',[0,1,...be(ls.length+1,2),1,224]),...chunk('MTrk',[0,255,81,3,...be(us,3),0,255,88,4,4,2,24,8,0,255,47,0]),...ls.flatMap(tk)]);
+ return new Uint8Array([...chunk('MThd',[0,1,...be(ls.length+1,2),1,224]),...chunk('MTrk',[0,255,81,3,...be(us,3),0,255,88,4,barOf(len)/4,2,24,8,0,255,47,0]),...ls.flatMap(tk)]);
 }
 function exportMidi(ls=layers,b=cfg.bpm,len=cfg.len,name='piano-play-loop'){if(!ls.length)return toast('Record a layer first.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([midiFile(ls,b,len)],{type:'audio/midi'}));a.download=name+'.mid';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(`Saved ${name}.mid. Drag it into Ableton.`)}

@@ -105,11 +105,11 @@ function saveBackup(){
  a.download=`piano-play-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(`Saved ${a.download}.`);return a.download}
 /* a file can come from anywhere, so only known things in known ranges get through */
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),fin=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,whole=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,pick_=(o,f)=>Object.fromEntries(Object.entries(isObj(o)?o:{}).filter(([k,v])=>f(k,v)));
-function cleanEv(e){if(!isObj(e)||!whole(e.s,0,127)||!fin(e.d,0,128))return null;if(e.drum)return whole(e.n,0,11)?{s:e.s,n:e.n,drum:true,d:e.d}:null;return whole(e.n,21,108)?{s:e.s,n:e.n,d:Math.max(.25,e.d),inst:Object.hasOwn(KIT,e.inst)?e.inst:'piano'}:null}
+function cleanEv(e){if(!isObj(e)||!whole(e.s,0,191)||!fin(e.d,0,192))return null;if(e.drum)return whole(e.n,0,11)?{s:e.s,n:e.n,drum:true,d:e.d}:null;return whole(e.n,21,108)?{s:e.s,n:e.n,d:Math.max(.25,e.d),inst:Object.hasOwn(KIT,e.inst)?e.inst:'piano'}:null}
 const cleanLayers=(a,len)=>(Array.isArray(a)?a:[]).slice(0,6).filter(l=>isObj(l)&&Array.isArray(l.ev)).map((l,i)=>({name:typeof l.name==='string'?l.name.slice(0,40):'Loop '+(i+1),v:fin(l.v,0,1)?l.v:.8,...(l.mute===true?{mute:true}:{}),ev:l.ev.slice(0,3000).map(cleanEv).filter(e=>e&&e.s<len)}));
 function cleanSettings(o){
  const r={},put=(k,ok)=>{if(ok(o[k]))r[k]=o[k]},titles=[...SONGS,...BUILD].map(s=>s.t);
- put('bpm',v=>fin(v,50,180));put('len',v=>[32,64,128].includes(v));for(const k of['studio','fwd','clock','real'])put(k,v=>typeof v==='boolean');for(const k of['out','input'])put(k,v=>typeof v==='string'&&v.length<120);
+ put('bpm',v=>fin(v,50,180));put('len',v=>LENS.includes(v));for(const k of['studio','fwd','clock','real'])put(k,v=>typeof v==='boolean');for(const k of['out','input'])put(k,v=>typeof v==='string'&&v.length<120);
  for(const k of['chKeys','chDrums'])put(k,v=>whole(v,1,16));put('chL',v=>Array.isArray(v)&&v.length===6&&v.every(x=>whole(x,1,16)));put('rel',v=>['','main','alt1','alt2'].includes(v));put('backed',v=>fin(v,0,1e14));put('koi',v=>whole(v,0,LV.length-1));put('best',v=>whole(v,0,1e6));put('match',v=>whole(v,0,MR.length-1));put('done',v=>Array.isArray(v)&&v.length<30&&v.every(x=>x==null||typeof x==='boolean'));
  r.pads=pick_(o.pads,(k,v)=>/^\d{1,2}:\d{1,3}$/.test(k)&&whole(v,0,11));r.cc=pick_(o.cc,(k,v)=>/^\d{1,2}:\d{1,3}$/.test(k)&&Object.values(FACT).includes(v));
  r.stat=Object.fromEntries(Object.entries(pick_(o.stat,(k,v)=>/^[tb]\d{2,3}$/.test(k)&&isObj(v)&&whole(v.r,0,1e6)&&whole(v.m,0,1e6)&&fin(v.ms,0,1e5))).map(([k,v])=>[k,{r:v.r,m:v.m,ms:v.ms}]));
@@ -120,7 +120,7 @@ function cleanSettings(o){
 function readBackup(text){
  let o;try{o=JSON.parse(text)}catch(e){return null}if(!isObj(o)||o.app!=='piano-play'||!isObj(o.settings)||!Array.isArray(o.shelf)||!Array.isArray(o.loops))return null;if(o.format!==1)return'newer';
  const settings=cleanSettings(o.settings),ids=new Set();return{saved:new Date(o.saved),settings,loops:cleanLayers(o.loops,settings.len||32),
-  shelf:o.shelf.slice(0,2000).filter(r=>isObj(r)&&whole(r.id,1,1e14)&&!ids.has(r.id)&&ids.add(r.id)&&[32,64,128].includes(r.len)&&fin(r.bpm,30,240)).map(r=>({id:r.id,made:/^\d{4}-\d\d-\d\d$/.test(r.made)?r.made:'2026-01-01',name:(typeof r.name==='string'&&r.name.trim().slice(0,40))||'Record',bpm:r.bpm,len:r.len,layers:cleanLayers(r.layers,r.len)})).filter(r=>r.layers.length)}}
+  shelf:o.shelf.slice(0,2000).filter(r=>isObj(r)&&whole(r.id,1,1e14)&&!ids.has(r.id)&&ids.add(r.id)&&LENS.includes(r.len)&&fin(r.bpm,30,240)).map(r=>({id:r.id,made:/^\d{4}-\d\d-\d\d$/.test(r.made)?r.made:'2026-01-01',name:(typeof r.name==='string'&&r.name.trim().slice(0,40))||'Record',bpm:r.bpm,len:r.len,layers:cleanLayers(r.layers,r.len)})).filter(r=>r.layers.length)}}
 /* write all of it or none of it, and keep what was here so it can come back */
 function putBackup(b,undo){
  const KS=['piano-play','piano-play-loops','piano-play-shelf','piano-play-undo'],old=KS.map(k=>localStorage.getItem(k)),neu=[b.settings,b.loops,b.shelf].map(x=>JSON.stringify(x)),before=JSON.stringify(snapshot());

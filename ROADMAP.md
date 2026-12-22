@@ -10,7 +10,6 @@ What is planned, in order. Versions may change as the app gets used. Finished wo
 
 ## Later
 
-- [ ] More songs in Build a Song
 - [ ] Both hands on one page in Sheet Music, from two layers
 - [ ] Sharps, flats and key signatures in Koi Pond
 - [ ] Two-handed songs, and songs with a steady beat, in Song Garden

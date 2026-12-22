@@ -6,43 +6,44 @@ function keySig(k){const alt=Array(7).fill(0);for(let i=0;i<7;i++){const L=(TON[
 /* spell a note: p counts letters upward from C0, a is -1 flat, 0 natural, 1 sharp */
 function spell(n,ks){
  const q=pc(n);let L=NP.findIndex((x,i)=>((x+ks.alt[i]+12)%12)===q),a;
- if(L>=0)a=ks.alt[L];else if(q===(ks.k+8)%12){L=(TON[ks.k]+4)%7;a=((q-NP[L]+18)%12)-6}      // the raised seventh of the relative minor
+ if(L>=0)a=ks.alt[L];else if(ks.blues&&!NP.includes(q)){L=NP.indexOf(q+1);a=-1}else if(q===(ks.k+8)%12){L=(TON[ks.k]+4)%7;a=((q-NP[L]+18)%12)-6}      // the raised seventh of the relative minor
  else if(q===(ks.k+3)%12){L=(TON[ks.k]+1)%7;a=((q-NP[L]+18)%12)-6}                          // and its raised fourth
  else if(NP.includes(q)){L=NP.indexOf(q);a=0}else if(ks.n<0){L=NP.indexOf(q+1);a=-1}else{L=NP.indexOf(q-1);a=1}
  return{p:Math.floor((n-a)/12)*7+L,a}}
-const okNote=(v,s)=>v===16?s===0:v===12?s===0||s===4:v===8?s%4===0:v===6?s%8===0||s%8===2:v===4?s%2===0:v===3?s%4<2:v===2?s%4<3:true,okRest=(v,s)=>s%v===0;
+const okNote=(v,s,B=16)=>v===16?s===0:v===12?s===0||s===4:v===8?s%4===0:v===6?(B===12?s%4===0:s%8===0)||s%8===2:v===4?s%2===0:v===3?s%4<2:v===2?s%4<3:true,okRest=(v,s)=>s%v===0;
 /* cut a stretch into printable values, bar by bar */
-function cut(s,d,rest){const o=[];while(d>0){const b=s%16,v=(rest?[16,8,4,2,1]:[16,12,8,6,4,3,2,1]).find(v=>v<=d&&b+v<=16&&(rest?okRest:okNote)(v,b));o.push([s,v]);s+=v;d-=v}return o}
-function engrave(ev,len,k){
- ev=ev.filter(e=>!e.drum);const ks=keySig(k);let sh=0;const lo=Math.min(...ev.map(e=>e.n)),hi=Math.max(...ev.map(e=>e.n));while(hi+sh>84)sh-=12;while(lo+sh<36&&hi+sh+12<=84)sh+=12;
+function cut(s,d,rest,B=16){const o=[];while(d>0){const b=s%B,v=(rest?B===12?[12,4,2,1]:[16,8,4,2,1]:[16,12,8,6,4,3,2,1]).find(v=>v<=d&&b+v<=B&&(rest?okRest:okNote)(v,b,B));o.push([s,v]);s+=v;d-=v}return o}
+function engrave(ev,len,k,blues){
+ ev=ev.filter(e=>!e.drum);const ks={...keySig(k),blues},B=barOf(len);let sh=0;const lo=Math.min(...ev.map(e=>e.n)),hi=Math.max(...ev.map(e=>e.n));while(hi+sh>84)sh-=12;while(lo+sh<36&&hi+sh+12<=84)sh+=12;
  const min=lo+sh,max=hi+sh,cl=min>=55?['t']:max<=64?['b']:['t','b'],at=n=>cl.length<2?cl[0]:n>=60?'t':'b';
  const staves=cl.map(cf=>{
   const m=new Map();ev.forEach(e=>{const n=e.n+sh;if(at(n)!==cf)return;const g=m.get(e.s)||{s:e.s,ns:new Set(),d:0};g.ns.add(n);g.d=Math.max(g.d,e.d);m.set(e.s,g)});
   const on=[...m.values()].sort((a,b)=>a.s-b.s),items=[];let pos=0,seen={};
-  const rests=(a,b)=>cut(a,b-a,true).forEach(([s,v])=>items.push({s,v,rest:true}));
-  on.forEach((g,i)=>{if(g.s>pos)rests(pos,g.s);const gap=(on[i+1]?.s??len)-g.s,d=g.d>=gap*.6||gap-g.d<1?gap:clamp(Math.round(g.d),1,gap),ps=cut(g.s,d);
+  const rests=(a,b)=>cut(a,b-a,true,B).forEach(([s,v])=>items.push({s,v,rest:true}));
+  on.forEach((g,i)=>{if(g.s>pos)rests(pos,g.s);const gap=(on[i+1]?.s??len)-g.s,d=g.d>=gap*.6||gap-g.d<1?gap:clamp(Math.round(g.d),1,gap),ps=cut(g.s,d,false,B);
    const ns=[...g.ns].sort((a,b)=>a-b).map(n=>({n:n-sh,...spell(n,ks)}));
    ps.forEach(([s,v],j)=>items.push({s,v,on:g.s,end:g.s+d,tie:j<ps.length-1,ns:ns.map(x=>({...x,first:j===0}))}));pos=g.s+d});
   if(pos<len)rests(pos,len);
   /* accidentals last for the bar */
-  let bar=-1;items.forEach(it=>{const b=Math.floor(it.s/16);if(b!==bar){bar=b;seen={}}it.ns?.forEach(x=>{const cur=seen[x.p]??ks.alt[x.p%7];x.show=x.first&&x.a!==cur;if(x.first)seen[x.p]=x.a})});
+  let bar=-1;items.forEach(it=>{const b=Math.floor(it.s/B);if(b!==bar){bar=b;seen={}}it.ns?.forEach(x=>{const cur=seen[x.p]??ks.alt[x.p%7];x.show=x.first&&x.a!==cur;if(x.first)seen[x.p]=x.a})});
   /* join short notes within a beat */
   const beams=[];let g=null;items.forEach(it=>{const bt=Math.floor(it.s/4);if(it.ns&&it.v<4){if(g&&g.bt===bt)g.it.push(it);else{g={bt,it:[it]};beams.push(g)}}else g=null});
   beams.filter(g=>g.it.length>1).forEach(g=>g.it.forEach(it=>{it.beam=g}));
   return{cf,items}});
  /* room for each onset: long notes get more space, but short ones never collide */
- const at_=Array.from({length:len/16},(_,b)=>{const o=[...new Set([0,...staves.flatMap(t=>t.items.filter(i=>i.s>>4===b).map(i=>i.s%16))])].sort((a,b)=>a-b),w=o.map((s,i)=>1+.3*((o[i+1]??16)-s-1)),sum=w.reduce((a,b)=>a+b,0);let x=0;return o.map((s,i)=>{const r=[s,x/sum];x+=w[i];return r}).concat([[16,1]])});
+ const at_=Array.from({length:len/B},(_,b)=>{const o=[...new Set([0,...staves.flatMap(t=>t.items.filter(i=>Math.floor(i.s/B)===b).map(i=>i.s%B))])].sort((a,b)=>a-b),w=o.map((s,i)=>1+.3*((o[i+1]??B)-s-1)),sum=w.reduce((a,b)=>a+b,0);let x=0;return o.map((s,i)=>{const r=[s,x/sum];x+=w[i];return r}).concat([[B,1]])});
  return{ks,sh,staves,len,at:at_,busy:Math.max(...at_.map(a=>a.length-1))>7}}
+/* measured by the record's own length, since the page still shows while the next scene fades in with another */
 const sc={l:-1,names:false,pg:0,read:false,i:0,miss:0,here:0,got:new Set(),m:null,sig:'',seq:[]};
 const pitched=()=>layers.map((l,i)=>i).filter(i=>layers[i].ev.some(e=>!e.drum));
 const scLay=()=>{const p=pitched();return p.includes(sc.l)?sc.l:p[p.length-1]??-1};
-function scMusic(){const i=scLay();if(i<0)return sc.m=null;const l=layers[i],sig=[i,LEN,l.ev.length,l.ev.reduce((a,e)=>(a*31+e.s*7+e.n+e.d*3)%1e9,7),keyOf(layers).k].join();
- if(sig!==sc.sig){sc.sig=sig;sc.m=engrave(l.ev,LEN,keyOf(layers).k);const m=new Map();l.ev.forEach(e=>{if(e.drum)return;if(!m.has(e.s))m.set(e.s,[]);m.get(e.s).push(e.n)});sc.seq=[...m].sort((a,b)=>a[0]-b[0]).map(([s,ns])=>({s,ns}));sc.read=false;sc.pg=0}return sc.m}
-const scBars=()=>Math.min(LEN/16,W>1000?sc.m?.busy?2:4:W>640&&!sc.m?.busy?2:1);
+function scMusic(){const i=scLay();if(i<0)return sc.m=null;const l=layers[i],sig=[i,cfg.len,l.ev.length,l.ev.reduce((a,e)=>(a*31+e.s*7+e.n+e.d*3)%1e9,7),keyOf(layers).k,keyOf(layers).blues].join();
+ if(sig!==sc.sig){sc.sig=sig;const q=keyOf(layers);sc.m=engrave(l.ev,cfg.len,q.k,q.blues);const m=new Map();l.ev.forEach(e=>{if(e.drum)return;if(!m.has(e.s))m.set(e.s,[]);m.get(e.s).push(e.n)});sc.seq=[...m].sort((a,b)=>a[0]-b[0]).map(([s,ns])=>({s,ns}));sc.read=false;sc.pg=0}return sc.m}
+const scBars=()=>Math.min(cfg.len/barOf(cfg.len),W>1000?sc.m?.busy?2:4:W>640&&!sc.m?.busy?2:1);
 function scSay(){const m=scMusic();if(!m)return say('Nothing to write down yet. Record a melody, bass or chords on Loop Vinyl, and it appears here as sheet music.');
  const n=Math.abs(m.ks.n);say(sc.read?'Play what you see. The page waits for each note, and any octave is fine.':`${layers[scLay()].name}, written out in ${keyName(keyOf(layers))}. ${n?`${n===1?'One':['','','Two','Three','Four','Five','Six'][n]} ${m.ks.n>0?'sharp':'flat'}${n>1?'s':''} at the start of the line. `:'No sharps or flats at the start of the line. '}Follow the light while it plays, then try reading it yourself.`)}
 function scPick(i){sc.l=i;sc.read=false;scMusic();scSay()}
-function scCtl(b,sel){const p=pitched();if(!p.length)return b('svinyl','Go to Loop Vinyl','main');scMusic();const pages=Math.ceil(LEN/16/scBars());
+function scCtl(b,sel){const p=pitched();if(!p.length)return b('svinyl','Go to Loop Vinyl','main');scMusic();const pages=Math.ceil(cfg.len/barOf(cfg.len)/scBars());
  return(sc.read?b('scstop','Stop reading','main'):b('go',tr.on?'Stop':'Play','main')+b('scread','Read it yourself'))+`<select id="slay" aria-label="Which layer">${p.map(i=>`<option value="${i}"${i===scLay()?' selected':''}>${esc(layers[i].name)}</option>`).join('')}</select>`+b('scnames',sc.names?'Hide names':'Show names')+(pages>1&&!tr.on&&!sc.read?b('scprev','Page back')+b('scnext','Page on'):'')}
 const scHint=()=>sc.read&&sc.here>1?sc.seq[sc.i].ns.filter(n=>!sc.got.has(pc(n))):[];
 function scHit(n){
@@ -52,23 +53,23 @@ function scHit(n){
   if(sc.i===sc.seq.length){sc.read=false;say(sc.miss?`You read the whole page, with ${sc.miss} ${sc.miss===1?'slip':'slips'}. Try it once more.`:'You read your own music without a slip.');ctl()}else if(sc.i===1)say('Good. Keep going.')}
  hint()}
 function dScore(){
- fall([0,'#3a2d27'],[1,'#1a1311']);const m=scMusic(),INK='#2b2024',HOT='#a8392f',rh=H-T,px=Math.max(10,W*.025),pw=W-px*2,py=T+4,ph=rh-18;
+ fall([0,'#3a2d27'],[1,'#1a1311']);const m=scMusic(),BR=barOf(cfg.len),INK='#2b2024',HOT='#a8392f',rh=H-T,px=Math.max(10,W*.025),pw=W-px*2,py=T+4,ph=rh-18;
  glow(W*.5,T,W*.6,'#e0b48c',.2);c.fillStyle='#0005';c.fillRect(px+5,py+7,pw,ph);c.fillStyle='#f3ebdc';c.fillRect(px,py,pw,ph);
  const N=m?m.staves.length:1,sp=clamp(ph/(N>1?20.5:14),5,15),bpp=scBars(),top=py+ph/2-(N>1?6.75:2)*sp,bot=i=>top+4*sp+i*9.5*sp;
- const pos=tr.on?phase()*LEN:-1,cur=sc.read?sc.seq[sc.i]?.s??0:pos;if(cur>=0)sc.pg=Math.floor(cur/16/bpp);sc.pg=clamp(sc.pg,0,Math.ceil(LEN/16/bpp)-1);
+ const pos=tr.on?phase()*cfg.len:-1,cur=sc.read?sc.seq[sc.i]?.s??0:pos;if(cur>=0)sc.pg=Math.floor(cur/BR/bpp);sc.pg=clamp(sc.pg,0,Math.ceil(cfg.len/BR/bpp)-1);
  const x0=px+Math.max(10,sp*1.4),x1=px+pw-Math.max(10,sp*1.4),line=(a,b,d,e,w=1.1,col=INK)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()},gly=(g,x,y,z,col=INK)=>{c.font=`${z}px "Noto Music",serif`;c.fillStyle=col;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(g,x,y)};
  for(let i=0;i<N;i++)for(let k=0;k<5;k++)line(x0,bot(i)-k*sp,x1,bot(i)-k*sp,.9,'#8d7f78');
  if(!m){txt('Your music will be written here',W/2,py+ph*.22,W>700?26:19,INK,'center',SERIF);return}
- const ks=m.ks,ns=Math.abs(ks.n),hx=x0+sp*3.6,first=sc.pg===0,mx=hx+ns*sp*1.05+(first?sp*2.4:0)+sp*.8,b0=sc.pg*bpp,bw=(x1-mx)/bpp,X=s=>{const b=Math.min(LEN/16-1,Math.floor(s/16)),r=s-b*16,A=m.at[b],i=A.findIndex((q,i)=>r<A[i+1]?.[0]||i===A.length-2),u=A[i][1]+(r-A[i][0])/(A[i+1][0]-A[i][0])*(A[i+1][1]-A[i][1]);return mx+(b-b0)*bw+sp*2.3+u*(bw-sp*2.5)};
+ const ks=m.ks,ns=Math.abs(ks.n),hx=x0+sp*3.6,first=sc.pg===0,mx=hx+ns*sp*1.05+(first?sp*2.4:0)+sp*.8,b0=sc.pg*bpp,bw=(x1-mx)/bpp,X=s=>{const b=Math.min(cfg.len/BR-1,Math.floor(s/BR)),r=s-b*BR,A=m.at[b],i=A.findIndex((q,i)=>r<A[i+1]?.[0]||i===A.length-2),u=A[i][1]+(r-A[i][0])/(A[i+1][0]-A[i][0])*(A[i+1][1]-A[i][1]);return mx+(b-b0)*bw+sp*2.3+u*(bw-sp*2.5)};
  if(N>1)line(x0,bot(0)-4*sp,x0,bot(1),1.6);
  m.staves.forEach((st,i)=>{const B=bot(i),low=st.cf==='t'?37:25,Y=p=>B-(p-low)*sp/2;
   gly(st.cf==='t'?'𝄞':'𝄢',x0+sp*.4,B-sp*(st.cf==='t'?.9:-.1),sp*4.4);
   for(let q=0;q<ns;q++)gly(ks.n>0?'♯':'♭',hx+q*sp*1.05,Y((ks.n>0?SHP:FLT)[q]-(st.cf==='t'?0:14)),sp*AZ);
-  if(first){const tx=hx+ns*sp*1.05+sp*1.1;txt('4',tx,B-2.9*sp,sp*2.55,INK);txt('4',tx,B-.9*sp,sp*2.55,INK)}
-  const vis=st.items.filter(t=>t.s>=b0*16&&t.s<(b0+bpp)*16),hot=t=>sc.read?t.on===cur:pos>=t.on&&pos<t.end,rx=sp*.62;
+  if(first){const tx=hx+ns*sp*1.05+sp*1.1;txt(String(BR/4),tx,B-2.9*sp,sp*2.55,INK);txt('4',tx,B-.9*sp,sp*2.55,INK)}
+  const vis=st.items.filter(t=>t.s>=b0*BR&&t.s<(b0+bpp)*BR),hot=t=>sc.read?t.on===cur:pos>=t.on&&pos<t.end,rx=sp*.62;
   const up=t=>{const g=t.beam?t.beam.it:[t],a=g.flatMap(q=>q.ns.map(x=>x.p));return(Math.min(...a)+Math.max(...a))/2<low+4},tips=new Map();
   vis.forEach(t=>{const x=X(t.s);
-   if(t.rest){const z=sp*4;t.v===16?(c.fillStyle=INK,c.fillRect(X(t.s+6),B-3*sp,sp*1.3,sp*.5)):t.v===8?(c.fillStyle=INK,c.fillRect(x,B-2.5*sp,sp*1.3,sp*.5)):restGlyph(t.v,x,B,sp,gly);return}
+   if(t.rest){const z=sp*4;t.v>=12?(c.fillStyle=INK,c.fillRect(X(t.s+BR*3/8),B-3*sp,sp*1.3,sp*.5)):t.v===8?(c.fillStyle=INK,c.fillRect(x,B-2.5*sp,sp*1.3,sp*.5)):restGlyph(t.v,x,B,sp,gly);return}
    const h=hot(t),col=h?HOT:INK,u=up(t),ys=t.ns.map(q=>Y(q.p)),yl=Math.max(...ys),yh=Math.min(...ys),open=t.v>=8;
    if(h)glow(x,(yl+yh)/2,sp*3.6,'#e88b5a',.3);
    for(let p=low-2;p>=t.ns[0].p;p-=2)line(x-sp*1.05,Y(p),x+sp*1.05,Y(p));for(let p=low+10;p<=t.ns[t.ns.length-1].p;p+=2)line(x-sp*1.05,Y(p),x+sp*1.05,Y(p));
@@ -82,10 +83,10 @@ function dScore(){
    if(sc.names||(sc.read&&h&&sc.here>1))txt(t.ns.map(q=>'CDEFGAB'[q.p%7]+(q.a>0?'♯':q.a<0?'♭':'')).join(' '),x,N>1&&!i?B+sp*2.9:B+sp*4.2,Math.max(13,sp*1.15),h?HOT:'#7a5a50','center')});
   new Set(vis.filter(t=>t.beam).map(t=>t.beam)).forEach(g=>{const a=tips.get(g.it[0]),z=tips.get(g.it[g.it.length-1]);if(!a||!z)return;const d=a[2]?1:-1;c.fillStyle=INK;c.fillRect(a[0]-.6,a[2]?a[1]:a[1]-sp*.5,z[0]-a[0]+1.2,sp*.5);
    g.it.forEach((t,j)=>{if(t.v>1)return;const p=tips.get(t),nx=g.it[j+1],pv=g.it[j-1],y=(a[2]?a[1]:a[1]-sp*.5)+d*sp*.8;c.fillStyle=INK;if(nx?.v===1)c.fillRect(p[0]-.6,y,tips.get(nx)[0]-p[0]+1.2,sp*.5);else if(pv?.v!==1)c.fillRect(nx?p[0]:p[0]-sp,y,sp,sp*.5)})})});
- for(let b=1;b<=bpp;b++){const x=mx+b*bw,end=b0+b===LEN/16;for(let i=0;i<N;i++)line(b===bpp?x1:x,bot(0)-4*sp,b===bpp?x1:x,bot(N-1),end?2.6:1.1)}
+ for(let b=1;b<=bpp;b++){const x=mx+b*bw,end=b0+b===cfg.len/BR;for(let i=0;i<N;i++)line(b===bpp?x1:x,bot(0)-4*sp,b===bpp?x1:x,bot(N-1),end?2.6:1.1)}
  if(pos>=0&&!sc.read){const x=X(pos);line(x,bot(0)-6*sp,x,bot(N-1)+2*sp,1.5,'#a8392f88')}
  if(m.sh)txt(`Sounds ${Math.abs(m.sh)/12===1?'one octave':Math.abs(m.sh)/12+' octaves'} ${m.sh<0?'higher':'lower'}`,x0,py+16,14,'#7a5a50','left');
- const pages=Math.ceil(LEN/16/bpp);if(pages>1)txt(`${sc.pg+1} of ${pages}`,x1,py+16,14,'#7a5a50','right');
+ const pages=Math.ceil(cfg.len/BR/bpp);if(pages>1)txt(`${sc.pg+1} of ${pages}`,x1,py+16,14,'#7a5a50','right');
 }
 const AZ=3.2;
 function restGlyph(v,x,B,sp,gly){gly({4:'𝄽',2:'𝄾',1:'𝄿'}[v],x-sp*.4,B,sp*4)}

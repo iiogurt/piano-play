@@ -16,7 +16,7 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 | Pulse | Rhythm on the drum pads |
 | Echo | Playing back what you hear |
 | Touch | Playing soft and loud on purpose |
-| Build a Song | The beat, bass, chords and melody of a song, then playing over your own band |
+| Build a Song | The beat, bass, chords and melody of eight songs, then playing over your own band |
 | Loop Vinyl | Recording and layering loops |
 | Free Play | Improvising with the notes that fit your record |
 | Sheet Music | Reading, from the music you made yourself |

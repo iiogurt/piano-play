@@ -1,6 +1,6 @@
 {
   "name": "piano-play",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Learn piano, note reading, drum pads and looping with a MIDI controller",
   "homepage": "https://iiogurt.github.io/piano-play/",
