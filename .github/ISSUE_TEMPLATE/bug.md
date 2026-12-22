@@ -10,6 +10,6 @@ labels: bug
 
 **Sound:** built-in, Ableton Live or an Arturia instrument
 
-**Controller, and what Set up says after you connect:**
+**Controller, and the report from Check my KeyLab** (in Set up):
 
 **App version** (at the bottom of Set up) **and Chrome version:**

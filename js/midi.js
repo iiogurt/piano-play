@@ -3,6 +3,11 @@
 const GM=[36,38,42,46,39,37,45,50,70,56,49,55];        // General MIDI drum notes, in pad order
 const KCC={tone:74,space:91,echo:93,wobble:1};          // sent when an on-screen knob moves
 let midi=null,inPorts=[],outPort=null,teach=null;
+/* what a KeyLab mk3 sends from a User program, by the manual: knobs 1 to 4 and faders 1 to 6. Used until something else is taught. */
+const FACT={74:'k-tone',71:'k-space',76:'k-echo',77:'k-wobble',73:'f-0',75:'f-1',79:'f-2',72:'f-3',80:'f-4',81:'f-5'};
+const target_=(c,a)=>cfg.cc[key(c,a)]||(Object.keys(cfg.cc).length?undefined:FACT[a]);
+/* endless knobs can send steps instead of positions, in three codings */
+const step=(v,m)=>m==='main'?v-64:m==='alt2'?v-16:v>63?v-128:v;
 const isLoop=p=>/\bIAC\b/i.test(p.name||'');
 /* Sound Match compares two built-in sounds, so it never plays through Studio sound */
 const studio=()=>cfg.studio&&!!outPort&&mode!=='match';
@@ -26,7 +31,7 @@ function ports(){
  const old=outPort;outPort=outs.find(p=>p.name===cfg.out)||outs.find(isLoop)||null;
  if(old&&old!==outPort)Object.keys(held).forEach(n=>noteOff(+n));
  midiStatus(inPorts.length?`Connected to ${inPorts[0].name}.`:'No controller found. Check the USB cable, then press Connect again.');
- setupLists(ins,outs);
+ setupLists(ins,outs);if(ck.on)ckListen();
 }
 const key=(c,n)=>c+':'+n;
 function onMidi({data}){
@@ -36,7 +41,7 @@ function onMidi({data}){
  if(k===9&&v>0){const p=cfg.pads[key(c,a)];if(p!=null)pad(p,v/127);else if(c===10&&!Object.keys(cfg.pads).length)pad(((a-36)%12+12)%12,v/127);else noteOn(a,v/127);return}
  if(k===8||k===9){noteOff(a);return}
  if(k===11&&a===64){sus=v>=64;if(!sus){pend.forEach(x=>x.stop());pend=[]}}
- if(k===11){const m=cfg.cc[key(c,a)];if(m){audio();stopDemo();m[0]==='k'?setK(m.slice(2),v/127,true):setF(+m.slice(2),v/127)}
+ if(k===11){const m=target_(c,a);if(m){audio();stopDemo();m[0]==='k'?setK(m.slice(2),cfg.rel?clamp(P[m.slice(2)]+step(v,cfg.rel)/100,0,1):v/127,true):setF(+m.slice(2),v/127)}
   else if(a!==64&&mode==='sculpture')say(`Your controller sent control ${a}, value ${v}. Use Set up to teach the app which knob or fader this is.`)}
  // pedal, wheels, pressure and knobs go on to the instrument untouched
  if(studio()&&cfg.fwd&&(k===10||k===11||k===13||k===14)&&!(k===10&&cfg.pads[key(c,a)]!=null))send([k<<4|cfg.chKeys-1,...data.slice(1)]);

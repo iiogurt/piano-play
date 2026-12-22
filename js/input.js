@@ -49,7 +49,7 @@ $('#pads').onclick=e=>{const b=e.target.closest('button');if(b&&e.detail===0)pad
 $('#knobs').innerHTML=Object.keys(P).map(k=>`<label><i style="--v:${P[k]}"></i>${k[0].toUpperCase()+k.slice(1)}<input id="k-${k}" type="range" min="0" max="100" value="${P[k]*100}"></label>`).join('');
 $('#knobs').oninput=e=>{audio();stopDemo();setK(e.target.id.slice(2),e.target.value/100)};
 function setK(k,v,hw){P[k]=v;if(!hw&&studio()&&cfg.fwd)send([0xB0|cfg.chKeys-1,KCC[k],Math.round(v*127)]);const i=$('#k-'+k);i.value=v*100;i.parentNode.querySelector('i').style.setProperty('--v',v);params();if(mode==='sculpture')creKnob(k,v);if(mode==='match')mtKnob()}
-function faders(){$('#faders').innerHTML=[0,1,2,3,4,5].map(i=>{const l=deck()[i];return`<label style="--c:${DARK}"><input id="f-${i}" type="range" min="0" max="100" value="${(l?l.v:.5)*100}"><span>${l?l.name:i+1}</span></label>`}).join('')}
+function faders(){$('#faders').innerHTML=[0,1,2,3,4,5].map(i=>{const l=deck()[i];return`<label style="--c:${DARK}"><input id="f-${i}" type="range" min="0" max="100" value="${(l?l.v:.5)*100}"><span>${l?esc(l.name):i+1}</span></label>`}).join('')}
 const FV=[.8,.8,.8,.5,.5,.5];
 $('#faders').oninput=e=>{audio();setF(+e.target.id.slice(2),e.target.value/100)};
 function setF(i,v){FV[i]=v;const el=$('#f-'+i);if(+el.value!==Math.round(v*100))el.value=v*100;const l=deck()[i];if(l){l.v=v;if(mode==='shelf')saveShelf();else if(mode!=='build')save()}if(mode==='sculpture')creFader(i,v)}

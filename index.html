@@ -35,9 +35,12 @@
 <h3>Your controller</h3>
 <p id="mstat" role="status">Not connected. You can use the on-screen keyboard without it.</p>
 <div class="row"><button id="conn">Connect KeyLab</button><label>Listen to <select id="min"></select></label></div>
-<p>The keys work straight away. If pads, knobs or faders do the wrong thing, teach them once.</p>
+<p>Not sure everything responds? The check takes about two minutes and sets up what it can.</p>
+<div class="row"><button id="ck-go">Check my KeyLab</button></div>
+<details><summary>Teach controls one by one</summary>
 <div class="row"><button class="soft" id="t-pads">Teach pads</button><button class="soft" id="t-ctl">Teach knobs and faders</button><button class="soft" id="t-skip" hidden>Skip this one</button><button class="soft" id="t-reset">Forget what I taught</button></div>
 <p id="teach" role="status"></p>
+</details>
 <h3>Sound</h3>
 <label class="opt"><input type="radio" name="snd" id="s-in" value="in"><span><b>Built-in sound</b><br>Nothing else needs to be open.</span></label>
 <label class="opt"><input type="radio" name="snd" id="s-st" value="st"><span><b>Studio sound</b><br>Notes go to Ableton Live or an Arturia instrument, which makes the sound.</span></label>
@@ -50,7 +53,21 @@
 <details><summary>One-time setup on your Mac</summary><ol><li>Open Audio MIDI Setup (press Command and Space, then type its name).</li><li>In the Window menu choose Show MIDI Studio, then double-click IAC Driver.</li><li>Tick Device is online and close the window.</li><li>Come back here, press Connect KeyLab, then choose the IAC Driver under Send to.</li></ol></details>
 <details><summary>Play through Analog Lab, Pigments or Pure SUB</summary><ol><li>Open the instrument as its own app.</li><li>Open its Audio MIDI Settings and tick only IAC Driver under MIDI devices. Leave the KeyLab unticked.</li><li>Press Send a test note above.</li></ol><p>One open instrument receives every channel, so loop layers will share its sound. For a different sound on each layer, use Ableton.</p></details>
 <details><summary>Play through Ableton Live</summary><ol><li>In Live's Settings, open Link, Tempo &amp; MIDI.</li><li>For the IAC Driver input turn on Track, and Sync if Live should follow this app's tempo. For the KeyLab input turn Track off.</li><li>Make a MIDI track and drag an Arturia plugin onto it.</li><li>Set MIDI From to IAC Driver and pick a channel: 1 for your playing, 10 for drums, 2 to 7 for the loop layers.</li><li>Set Monitor to In, so the track always sounds.</li></ol><p>Live Lite has 8 tracks, which is enough for your playing, drums and six layers.</p></details>
+<h3>Your music and progress</h3>
+<p id="bk-sum"></p>
+<div class="row"><button id="bk-save">Save a backup</button><button class="soft" id="bk-open">Restore from a backup</button><button class="soft" id="bk-undo" hidden>Undo the last restore</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
+<p id="bk-msg" role="status"></p>
+<div class="row" id="bk-ask" hidden><button id="bk-add">Only add its records</button><button class="soft" id="bk-all">Replace everything</button><button class="soft" id="bk-no">Cancel</button></div>
 <div class="row" style="justify-content:space-between"><span id="ver"></span><button id="set-x">Done</button></div>
+</dialog>
+<dialog id="chk" aria-labelledby="ck-h">
+<p id="ck-n"></p>
+<h2 id="ck-h">KeyLab check</h2>
+<p id="ck-ask" role="status"></p>
+<div id="ck-map" aria-hidden="true"></div>
+<p id="ck-note" role="status"></p>
+<textarea id="ck-rep" readonly hidden aria-label="Report"></textarea>
+<div class="row"><button id="ck-main" hidden></button><button class="soft" id="ck-skip"></button><button class="soft" id="ck-x">Close</button></div>
 </dialog>
 <script src="js/core.js"></script>
 <script src="js/midi.js"></script>
@@ -62,6 +79,7 @@
 <script src="js/train.js"></script>
 <script src="js/evening.js"></script>
 <script src="js/app.js"></script>
+<script src="js/care.js"></script>
 <script src="js/setup.js"></script>
 </body>
 </html>
