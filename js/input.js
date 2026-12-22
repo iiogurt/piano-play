@@ -7,10 +7,10 @@ const keyX=n=>kx[n]??W/2;
 const onScreen=n=>[n,n+12,n-12,n+24,n-24].find(x=>x in kEl)??n;
 function noteOn(n,v=.75,auto){
  if(n<21||n>108)return;audio();if(!auto)stopDemo();if(held[n])noteOff(n);
- const inst=$('#inst').value,h={t:now(),n,inst};hist.push(h);if(hist.length>400)hist.shift();
+ const inst=$('#inst').value,h={t:now(),n,inst,auto:!!auto};hist.push(h);if(hist.length>400)hist.shift();
  held[n]={v:voice(n,v,now(),inst),h};kEl[n]?.classList.add('on');
  burst(keyX(n),H-4,M.find(m=>m.id===mode).acc);
- ({koi:koiHit,garden:gardenHit,sculpture:creKey,build:bsHit,free:fpHit,echo:ecHit,touch:tcHit,match:mtKey,ableton:liveKey})[mode]?.(n,v);
+ ({koi:koiHit,garden:gardenHit,sculpture:creKey,build:bsHit,free:fpHit,echo:ecHit,touch:tcHit,match:mtKey,score:scHit,ableton:liveKey})[mode]?.(n,v);
 }
 function noteOff(n){const h=held[n];if(!h)return;if(sus&&!studio())pend.push(h.v);else h.v.stop();h.h.d=now()-h.h.t;delete held[n];kEl[n]?.classList.remove('on')}
 function pad(i,v=.8,auto){
@@ -57,10 +57,10 @@ $('#od').onclick=()=>{start=Math.max(36,start-12);buildKeys()};$('#ou').onclick=
 const catchIt=()=>{
  const L=hist[hist.length-1];if(!L)return toast('Play a few notes first, then capture them.');
  const a=L.t-LOOP+SD/2,first=hist.find(h=>h.t>=a),ev=collect(a,L.t+.01,tr.on?tr.t0:first.t);
- if(addLayer(ev)){hist=[];toast(`Captured ${ev.length} ${ev.length===1?'note':'notes'}. Find them on Loop Vinyl.`)}};
+ if(addLayer(ev)){hist=[];toast(`Captured ${ev.length} ${ev.length===1?'note':'notes'}. ${held_?'They will be on tonight’s record.':'Find them on Loop Vinyl.'}`)}};
 let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const say=s=>{$('#line').textContent=s};
-function hint(){for(const k in kEl)kEl[k].classList.remove('hint','fit','tone');fp.sig='';let n=null;if(mode==='koi'&&(koi.miss>1||koi.names))n=koi.q[0]?.n;if(mode==='koi')reveal(koi.q[0]?.n);if(mode==='garden'){n=SONGS[gd.s].n[gd.i]?.[0];reveal(n)}if(mode==='echo')n=ecHint();document.querySelectorAll('#knobs label').forEach((l,i)=>l.classList.toggle('want',mode==='match'&&mt.k.includes(Object.keys(P)[i])));if(mode==='build')bsNow().forEach(q=>kEl[onScreen(q)]?.classList.add('hint'));if(n&&kEl[n])kEl[n].classList.add('hint');
+function hint(){for(const k in kEl)kEl[k].classList.remove('hint','fit','tone');fp.sig='';let n=null;if(mode==='koi'&&(koi.miss>1||koi.names))n=koi.q[0]?.n;if(mode==='koi')reveal(koi.q[0]?.n);if(mode==='garden'){n=SONGS[gd.s].n[gd.i]?.[0];reveal(n)}if(mode==='echo')n=ecHint();document.querySelectorAll('#knobs label').forEach((l,i)=>l.classList.toggle('want',mode==='match'&&mt.k.includes(Object.keys(P)[i])));if(mode==='score')scHint().forEach(q=>{reveal(q);kEl[onScreen(q)]?.classList.add('hint')});if(mode==='build')bsNow().forEach(q=>kEl[onScreen(q)]?.classList.add('hint'));if(n&&kEl[n])kEl[n].classList.add('hint');
  [...$('#pads').children].forEach((b,i)=>b.classList.toggle('want',mode==='pulse'&&LES[cr.k]?.p===i||mode==='build'&&bsNow(true).includes(i)))}
 
 /* give the keyboard back to the piano once a menu choice is made */

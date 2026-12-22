@@ -6,10 +6,11 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 
 **[Open the app](https://iiogurt.github.io/piano-play/)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-![Build a Song, Echo, Touch and Record Shelf](docs/scenes.jpg)
+![Tonight, Sheet Music, Build a Song and Record Shelf](docs/scenes.jpg)
 
 | Scene | What you learn |
 |---|---|
+| Tonight | A short session chosen for you, ending with a new record |
 | Koi Pond | Reading notes in treble and bass clef |
 | Song Garden | Songs, one note at a time |
 | Pulse | Rhythm on the drum pads |
@@ -18,6 +19,7 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 | Build a Song | The beat, bass, chords and melody of a song, then playing over your own band |
 | Loop Vinyl | Recording and layering loops |
 | Free Play | Improvising with the notes that fit your record |
+| Sheet Music | Reading, from the music you made yourself |
 | Record Shelf | Keeps the music you finish |
 | Sound Sculpture | What the knobs, faders and pads do |
 | Sound Match | Shaping a sound with the knobs, by ear |
@@ -56,6 +58,7 @@ Plain scripts with no build step, loaded in this order:
 - `js/scenes.js` the first six scenes
 - `js/studio.js` Build a Song, Free Play and Record Shelf
 - `js/train.js` Echo, Touch and Sound Match
+- `js/evening.js` Tonight and Sheet Music
 - `js/app.js` navigation, buttons, drawing loop
 - `js/setup.js` the Set up window
 

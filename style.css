@@ -5,7 +5,7 @@ body{margin:0;background:var(--g);color:var(--ivory);font:400 16px/1.5 "Instrume
 button,select{font:500 15px/1.2 "Instrument Sans",system-ui,sans-serif;cursor:pointer;color:var(--ivory)}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--ivory);outline-offset:3px}
-#app{min-height:max(100%,690px);height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+#app{min-height:max(100%,690px);height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
 header{display:flex;align-items:center;background:var(--ebony);border-bottom:1px solid var(--line)}
 nav{flex:1;display:flex;gap:6px;overflow-x:auto;padding:0 max(8px,1.3vw);scrollbar-width:none}
 nav button{flex:none;min-height:62px;border:0;border-bottom:2px solid transparent;border-top:2px solid transparent;padding:6px 16px;background:none;color:var(--soft);text-align:left;font-size:16px;transition:color .25s,border-color .25s}
@@ -127,3 +127,11 @@ nav.more.back{mask-image:linear-gradient(90deg,transparent,#000 56px calc(100% -
 @media(min-width:701px) and (max-width:1700px){nav{gap:0}nav button{padding:6px 9px;font-size:15px}}
 #knobs label.want i{box-shadow:0 0 0 2px var(--acc)}
 @media(max-width:700px){[data-mode=match] #pads{display:none}}
+#ses{display:flex;align-items:center;gap:8px 16px;padding:6px max(16px,2.5vw);background:#1a1c26;border-bottom:1px solid var(--line);position:relative}
+#ses[hidden]{display:none}
+#ses p{margin:0;flex:1;min-width:0}
+#ses b{font-weight:600;color:var(--ivory)}
+#ses button{flex:none;min-height:44px;border:1px solid var(--line);border-radius:3px;padding:0 14px;background:none;color:var(--ivory)}
+#ses button.main{background:var(--ivory);color:var(--ebony);border-color:var(--ivory)}
+#ses button:hover{border-color:var(--ivory)}
+#ses i{position:absolute;left:0;bottom:-1px;height:2px;width:var(--p,0);background:#e6cf9a}
