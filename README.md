@@ -1,11 +1,26 @@
 # Piano Play
 
+[![Tests](https://github.com/iiogurt/piano-play/actions/workflows/ci.yml/badge.svg)](https://github.com/iiogurt/piano-play/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/iiogurt/piano-play)](https://github.com/iiogurt/piano-play/releases)
+
 Learn piano, note reading, drum pads and looping with a MIDI controller (made for the Arturia KeyLab 88 mk3) or the on-screen keyboard.
+
+**[Open the app](https://iiogurt.github.io/piano-play/)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
+![Song Garden, Koi Pond, Loop Vinyl and Beat Critters](docs/scenes.jpg)
+
+| Scene | What you learn |
+|---|---|
+| Koi Pond | Reading notes in treble and bass clef |
+| Song Garden | Songs, one note at a time |
+| Beat Critters | Rhythm on the drum pads |
+| Loop Vinyl | Recording and layering loops |
+| Sound Creature | What the knobs, faders and pads do |
+| Ableton Studio | First steps in Ableton Live |
 
 ## Run it
 
-Download the folder and open `index.html` in **Chrome** (Safari has no MIDI support). There is nothing to install.
-Press **Set up**, then **Connect KeyLab**.
+Open the app in **Chrome** (Safari has no MIDI support), press **Set up**, then **Connect KeyLab**.
+To use it offline, download the ZIP from the [latest release](https://github.com/iiogurt/piano-play/releases/latest) and open `index.html`. There is nothing to install.
 
 Computer keyboard: `A` to `;` for notes, the number row for pads, Shift to play harder.
 
@@ -36,4 +51,4 @@ Plain scripts with no build step, loaded in this order:
 - `js/app.js` navigation, buttons, drawing loop
 - `js/setup.js` the Set up window
 
-Tests need Node and Playwright: `node tests/app.test.js`. `mockups/` is the original prototype.
+To run the tests, see [Contributing](CONTRIBUTING.md). `mockups/` is the original prototype.

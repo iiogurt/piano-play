@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Piano Play</title>
+<meta name="description" content="Learn piano, note reading, drum pads and looping with a MIDI controller or the on-screen keyboard.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f4553a'/%3E%3Cpath d='M6 7h6v18H6zM13 7h6v18h-6zM20 7h6v18h-6z' fill='%23fff'/%3E%3Cpath d='M10 7h5v10h-5zM17 7h5v10h-5z' fill='%23221a26'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@500;700&family=Noto+Music&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -46,7 +48,7 @@
 <details><summary>One-time setup on your Mac</summary><ol><li>Open Audio MIDI Setup (press Command and Space, then type its name).</li><li>In the Window menu choose Show MIDI Studio, then double-click IAC Driver.</li><li>Tick Device is online and close the window.</li><li>Come back here, press Connect KeyLab, then choose the IAC Driver under Send to.</li></ol></details>
 <details><summary>Play through Analog Lab, Pigments or Pure SUB</summary><ol><li>Open the instrument as its own app.</li><li>Open its Audio MIDI Settings and tick only IAC Driver under MIDI devices. Leave the KeyLab unticked.</li><li>Press Send a test note above.</li></ol><p>One open instrument receives every channel, so loop layers will share its sound. For a different sound on each layer, use Ableton.</p></details>
 <details><summary>Play through Ableton Live</summary><ol><li>In Live's Settings, open Link, Tempo &amp; MIDI.</li><li>For the IAC Driver input turn on Track, and Sync if Live should follow this app's tempo. For the KeyLab input turn Track off.</li><li>Make a MIDI track and drag an Arturia plugin onto it.</li><li>Set MIDI From to IAC Driver and pick a channel: 1 for your playing, 10 for drums, 2 to 7 for the loop layers.</li><li>Set Monitor to In, so the track always sounds.</li></ol><p>Live Lite has 8 tracks, which is enough for your playing, drums and six layers.</p></details>
-<div class="row" style="justify-content:flex-end"><button id="set-x">Done</button></div>
+<div class="row" style="justify-content:space-between"><span id="ver"></span><button id="set-x">Done</button></div>
 </dialog>
 <script src="js/core.js"></script>
 <script src="js/midi.js"></script>

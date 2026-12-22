@@ -1,0 +1,30 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "v$(node -p "require('./package.json').version")" = "$TAG"
+          node scripts/release-notes.js "${TAG#v}" > notes.md
+          mkdir piano-play && cp -r index.html style.css js README.md CHANGELOG.md piano-play/
+          zip -qr "piano-play-$TAG.zip" piano-play
+          gh release create "$TAG" "piano-play-$TAG.zip" --title "Piano Play ${TAG#v}" --notes-file notes.md --verify-tag

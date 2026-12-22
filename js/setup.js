@@ -33,6 +33,7 @@ $('#t-pads').onclick=()=>startTeach('pads');$('#t-ctl').onclick=()=>startTeach('
 $('#t-skip').onclick=()=>{if(teach){teach.i++;teachAsk()}};
 $('#t-reset').onclick=()=>{cfg.pads={};cfg.cc={};teach=null;saveCfg();teachSay('Forgotten. Pads are back to the standard layout.')};
 addEventListener('pagehide',()=>{if(tr.on&&clocking())send([0xFC]);panic()});
+$('#ver').textContent='Version '+VERSION;
 setupLists();
 // reconnect by itself if you already allowed MIDI
 navigator.permissions?.query({name:'midi'}).then(p=>{if(p.state==='granted')connect()}).catch(()=>{});
