@@ -66,6 +66,23 @@ const T={
   await p.evaluate(()=>{const f=koi.q[0];noteOn(f.n+12);noteOff(f.n+12)});assert.match(await p.textContent('#line'),/wrong octave/);
   await p.evaluate(()=>setMode('garden'));for(let i=0;i<5;i++){await p.selectOption('#song',''+i);await p.evaluate(()=>{const S=SONGS[gd.s];while(gd.i<S.n.length){const n=S.n[gd.i][0];noteOn(n);noteOff(n)}})}
   assert.equal(await p.evaluate(()=>Object.keys(cfg.songs).length),5)},
+ async 'sharps, flats and keys: right notes, right signs, helpful words'(p){
+  await p.evaluate(()=>setMode('koi'));const line=()=>p.textContent('#line');
+  for(const lv of[4,5,6,7,8,9]){await p.selectOption('#lvl',''+lv);const r=await p.evaluate(()=>{const L=LV[cfg.koi],seen=new Set(),keys=new Set(),bad=[];
+   for(let i=0;i<150;i++){const f=koi.q[0],sig=koi.key?koi.key.alt[f.p%7]:0;if(koi.key)keys.add(koi.key.k);seen.add(f.a+(f.sign?'!':''));
+    if([0,2,4,5,7,9,11][f.p%7]+f.a+12*Math.floor(f.p/7)!==f.n||!(f.n in kEl)||f.a!==sig&&!f.sign)bad.push(f);
+    // two notes in view on one line with different signs: the second must say so
+    koi.q.forEach((g,j)=>{const w=koi.q.slice(0,j).filter(h=>h.p===g.p&&h.k===g.k).at(-1);if(w&&w.a!==g.a&&!g.sign)bad.push(g)});
+    noteOn(f.n);noteOff(f.n)}return{bad,seen:[...seen].sort(),keys:keys.size,best:cfg.best}});
+   assert.deepEqual(r.bad,[]);assert(r.best>=150);const has=x=>r.seen.includes(x);assert(lv===4?has('1!')&&!has('-1!'):lv===5?has('-1!')&&!has('1!'):lv===6?has('1!')&&has('-1!'):has('1')&&has('-1'),lv+': '+r.seen);assert(lv<7||r.keys===(lv===7?2:6),'keys '+r.keys);if(lv===9)assert(has('0!'));
+   await p.waitForTimeout(900);if(shots)await p.screenshot({path:`${shots}/koi${lv}.png`})}
+  const put=(k,f)=>p.evaluate(([k,f])=>{koi.key=k==null?null:keySig(k);koi.miss=0;koi.q[0]={...koi.q[0],...f,n:semi(f.p,f.a)}},[k,f]),play=n=>p.evaluate(n=>{noteOn(n);noteOff(n)},n);
+  await put(7,{k:'t',p:38,a:1,sign:false});await play(65);assert.match(await line(),/In this key every F is sharp, so play F♯/);await play(65);assert.match(await line(),/This koi is F♯4/);await play(66);assert.match(await line(),/^F♯\. 1 in a row/);
+  await put(5,{k:'t',p:41,a:0,sign:true});await play(70);assert.match(await line(),/That was B♭\. The natural sign, ♮, means plain B/);
+  await p.selectOption('#lvl','5');assert.match(await line(),/A flat, ♭, means the very next key to the left/);await put(null,{k:'t',p:37,a:-1,sign:true});await play(64);assert.match(await line(),/The flat sign makes it E♭, the next key to the left/);
+  // misses on a flat are remembered as that flat, and survive a backup and a reload on a level with keys
+  assert.deepEqual(await p.evaluate(()=>{cfg.stat={t63f:{r:1,m:3,ms:900}};return[weak(),cleanSettings(cfg).stat]}),[['E♭4'],{t63f:{r:1,m:3,ms:900}}]);
+  await p.selectOption('#lvl','8');await p.reload();await p.evaluate(()=>setMode('koi'));assert.match(await line(),/major has/);assert.equal(await p.evaluate(()=>koi.q.length),6)},
  async 'real Live checklist'(p){
   await p.evaluate(()=>setMode('ableton'));await p.click('#real');for(const i of[0,1,2])await p.click('#rl-'+i);
   for(const k of'asdfg')await p.keyboard.press(k);assert(await p.isChecked('#rl-3'));await p.waitForTimeout(900);if(shots)await p.screenshot({path:shots+'/real.png'});

@@ -111,7 +111,7 @@ function cleanSettings(o){
  put('bpm',v=>fin(v,50,180));put('len',v=>LENS.includes(v));for(const k of['studio','fwd','clock','real'])put(k,v=>typeof v==='boolean');for(const k of['out','input'])put(k,v=>typeof v==='string'&&v.length<120);
  for(const k of['chKeys','chDrums'])put(k,v=>whole(v,1,16));put('chL',v=>Array.isArray(v)&&v.length===6&&v.every(x=>whole(x,1,16)));put('rel',v=>['','main','alt1','alt2'].includes(v));put('backed',v=>fin(v,0,1e14));for(const k of['lag','lagS'])put(k,v=>fin(v,-.1,.5));put('koi',v=>whole(v,0,LV.length-1));put('best',v=>whole(v,0,1e6));put('match',v=>whole(v,0,MR.length-1));put('done',v=>Array.isArray(v)&&v.length<30&&v.every(x=>x==null||typeof x==='boolean'));
  r.pads=pick_(o.pads,(k,v)=>/^\d{1,2}:\d{1,3}$/.test(k)&&whole(v,0,11));r.cc=pick_(o.cc,(k,v)=>/^\d{1,2}:\d{1,3}$/.test(k)&&Object.values(FACT).includes(v));
- r.stat=Object.fromEntries(Object.entries(pick_(o.stat,(k,v)=>/^[tb]\d{2,3}$/.test(k)&&isObj(v)&&whole(v.r,0,1e6)&&whole(v.m,0,1e6)&&fin(v.ms,0,1e5))).map(([k,v])=>[k,{r:v.r,m:v.m,ms:v.ms}]));
+ r.stat=Object.fromEntries(Object.entries(pick_(o.stat,(k,v)=>/^[tb]\d{2,3}[sf]?$/.test(k)&&isObj(v)&&whole(v.r,0,1e6)&&whole(v.m,0,1e6)&&fin(v.ms,0,1e5))).map(([k,v])=>[k,{r:v.r,m:v.m,ms:v.ms}]));
  r.songs=pick_(o.songs,(k,v)=>titles.includes(k)&&whole(v,0,1e6));r.build=pick_(o.build,(k,v)=>titles.includes(k)&&whole(v,0,4));
  const four=a=>Array.isArray(a)&&a.length===EL.length&&a.every(x=>whole(x,0,12));if(isObj(o.echo)&&whole(o.echo.l,0,EL.length-1)&&four(o.echo.n)&&four(o.echo.best))r.echo={l:o.echo.l,n:o.echo.n,best:o.echo.best};
  if(isObj(o.touch)&&fin(o.touch.lo,0,1)&&fin(o.touch.hi,0,1))r.touch={lo:o.touch.lo,hi:o.touch.hi,set:o.touch.set===true,ok:pick_(o.touch.ok,(k,v)=>/^[1-9]$/.test(k)&&v===1)};

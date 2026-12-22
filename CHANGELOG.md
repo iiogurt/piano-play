@@ -4,6 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-22
+
+### Added
+
+- Koi Pond: six new levels, with sharps, flats and naturals, then key signatures of up to three sharps or flats. The key changes every twelve notes
+- Koi Pond says why a key was wrong when a sharp, flat or key signature is the reason, and remembers which ones you find hard
+
 ## [0.10.0] - 2026-12-22
 
 ### Added
@@ -132,7 +139,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/iiogurt/piano-play/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/iiogurt/piano-play/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/iiogurt/piano-play/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/iiogurt/piano-play/compare/v0.7.0...v0.8.0
