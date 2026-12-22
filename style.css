@@ -76,6 +76,7 @@ select option{background:var(--panel);color:var(--ivory)}
 #keys .w{flex:1;background:linear-gradient(#d9d1c4,#f6f1e7 12% 92%,#ddd5c8);color:#6d625a;border-radius:0 0 3px 3px;margin:0 .5px}
 #keys .b{position:absolute;top:0;height:62%;background:linear-gradient(90deg,#0a0809,#383134 18% 82%,#0a0809);border-bottom:6px solid #171315;color:#cfc6bb;border-radius:0 0 3px 3px;z-index:2;box-shadow:0 3px 5px #0007}
 #keys .hint{background:color-mix(in srgb,var(--acc) 38%,#f6f1e7);color:var(--ebony)}
+#keys .hint.left{background:color-mix(in srgb,#5f97a3 60%,#f6f1e7)}
 #keys .on{background:var(--acc);color:var(--ebony)}
 #toast{position:absolute;left:50%;bottom:18px;translate:-50% 0;background:var(--ebony);border:1px solid var(--line);border-radius:3px;padding:12px 22px;opacity:0;transition:opacity .35s;pointer-events:none;max-width:92%}
 #toast.on{opacity:1}

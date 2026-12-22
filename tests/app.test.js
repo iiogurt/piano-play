@@ -137,6 +137,29 @@ const T={
   const q=await p.evaluate(()=>{sel_=shelf.find(r=>r.name==='Clementine').id;setMode('shelf');SF.sopen();ctl();const o=[LEN,document.querySelector('#more').options[2].text];o.push(addLayer(beat(),'B',32),layers.length);layers.pop();o.push(addLayer([E(0,60,2)],'C',24),layers.at(-1).ev.length);const b=readBackup(JSON.stringify(snapshot()));o.push(b.loops.length,b.settings.len,b.shelf.every((r,i)=>r.layers.every((l,j)=>l.ev.length===shelf[i].layers[j].ev.length)));
    newRecord();layers=[{name:'x',v:.8,ev:[E(0,60,2)]}];cfg.len=24;longer();o.push(cfg.len);longer();longer();o.push(cfg.len);return o});
   assert.deepEqual(q,[96,'Already 8 bars, the longest',false,4,true,4,4,96,true,48,96])},
+ async 'both hands: every song has a playable arrangement'(p){
+  assert.deepEqual(await p.evaluate(()=>{setMode('build');const bad=[];BUILD.forEach((b,i)=>{bs.s=i;for(const full of[false,true]){bs.full=full;bsLoad(4);const q=part(),l=q.ev.filter(e=>e.hand==='l'),r=q.ev.filter(e=>e.hand==='r');
+    if(r.length!==b.parts[3].ev.length||full&&l.length!==b.parts[1].ev.length||l.some(e=>!(e.s>=0&&e.d>0)))bad.push([b.t,full,'notes']);
+    if(b.parts[2].g.some(g=>!l.some(e=>e.s===g.s)))bad.push([b.t,full,'a chord without its bass']);
+    if(l.some(x=>r.some(y=>x.s<y.s+y.d&&y.s<x.s+x.d&&(x.n>=y.n||onScreen(x.n)>=onScreen(y.n)))))bad.push([b.t,full,'hands cross']);
+    if(l.some((e,j)=>l[j+1]&&e.s+e.d>l[j+1].s))bad.push([b.t,full,'left overlaps'])}});return bad}),[])},
+ async 'both hands: learn, play in time, shelve, read'(p){
+  await p.evaluate(()=>{setMode('build');cfg.build['Ode to Joy']=3;bsLoad();window.onBeat=(gs,hit)=>{const q=[...gs],f=()=>{while(q.length&&heard()>=tr.t0+q[0].s*SD)hit(q.shift());if(q.length)setTimeout(f,4)};f()}});await p.click('#bboth');assert.match(await p.textContent('#line'),/with both hands\. Blue lights/);assert.equal(await p.evaluate(()=>bpm),57);
+  // C under E: one key is not enough, and a wrong one names both hands
+  assert.deepEqual(await p.evaluate(()=>{const o=[bsNow().length];noteOn(61);o.push(document.querySelector('#line').textContent);noteOn(64);o.push(bs.i,bsNow().length);noteOn(48);o.push(bs.i);return o}),[2,'That was C#. The light is on C on the left and E on the right.',0,1,1]);
+  // the same letter in both hands needs two keys
+  assert.deepEqual(await p.evaluate(()=>{const a=[{n:48,hand:'l'},{n:72,hand:'r'}],g=new Set(),u=new Set(),o=[];for(const n of[74,72,72,48])o.push(take(a,g,u,n),[...g].join());return o}),[0,'',2,'0r',1,'0r',2,'0r,0l']);
+  assert(await p.evaluate(()=>{for(let i=0;i<200&&!bs.known;i++)part().g[bs.i].ev.forEach(e=>{noteOn(e.n);noteOff(e.n)});return bs.known}));
+  await p.evaluate(()=>{setBpm(180)});await p.click('#bplay');assert.deepEqual(await p.evaluate(()=>bs.rings.map(l=>!!l.mute)),[false,true,false,true]);
+  await p.evaluate(()=>onBeat(part().g,g=>g.ev.forEach(e=>{noteOn(e.n);setTimeout(()=>noteOff(e.n),120)})));await p.waitForFunction(()=>bs.st==='done',null,{timeout:15000});
+  const r=await p.evaluate(()=>[bs.rings.map(l=>l.name),bs.rings[1].ev.map(e=>e.n),bs.rings[3].ev.length,cfg.build['Ode to Joy']]);assert.deepEqual(r[0],['Beat','Left hand','Chords','Right hand']);assert.deepEqual(r[1],[48,55,48,55]);assert.equal(r[2],15);assert.equal(r[3],4);
+  await p.click('#bshelf');await p.evaluate(()=>{SF.sopen();setMode('score')});await p.selectOption('#slay','-2');assert.match(await p.textContent('#line'),/^Both hands, written out in C major/);
+  assert.deepEqual(await p.evaluate(()=>[cfg.build['Ode to Joy'],scPair(),scMusic().staves.map(s=>s.cf+s.items.filter(i=>i.ns&&i.ns[0].first).length)]),[4,[1,3],['t15','b4']]);
+  await p.click('#scread');assert.deepEqual(await p.evaluate(()=>{const o=[];noteOn(64);o.push(sc.i);noteOn(48);o.push(sc.i);sc.seq.slice(1).forEach(g=>g.ns.forEach(e=>{noteOn(e.n);noteOff(e.n)}));o.push(sc.read);return o}),[0,1,false]);assert.match(await p.textContent('#line'),/without a slip/)},
+ async 'both hands: pairs found by pitch, and tonight offers them'(p){
+  assert.deepEqual(await p.evaluate(()=>{layers=[{name:'Loop 1',v:1,ev:[60,64,67].map(n=>E(0,n,8))},{name:'Loop 2',v:1,ev:[E(0,74,4),E(4,72,4)]},{name:'Loop 3',v:1,ev:[E(0,40,8)]},{name:'D',v:1,ev:beat()}];const a=scPair();layers=layers.slice(1,2);const b=scPair();cfg.build={'Ode to Joy':3};cfg.nights={n:1,count:{pulse:1}};sesPlan();return[a,b,ses.steps[2].why,ses.steps[2].p]}),[[2,1],null,'Ode to Joy with both hands',4]);
+  await p.evaluate(()=>{sesStart();ses.k=2;sesGo()});assert.equal(await p.evaluate(()=>bs.p),4);await p.evaluate(()=>sesNext());await p.evaluate(()=>setMode('build'));assert.equal(await p.evaluate(()=>bs.p),3);
+  await p.click('#bboth');await p.click('#demo');await p.waitForTimeout(1300);assert(await p.evaluate(()=>bs.p===4&&bs.i>0));await p.click('#demo');assert(await p.evaluate(()=>bs.p===4&&bs.i===0))},
  async 'moving between songs of different lengths, with a light for every pad'(p){
   for(const i of[7,4,2]){await p.evaluate(i=>{bs.s=i;bsLoad(0);swap({layers:[0,1,2,3].map(bsRing),bpm:80,len:song().len});setMode('score')},i);await p.waitForTimeout(650);await p.evaluate(i=>{bs.s=i===4?7:4;setMode('build')},i);await p.waitForTimeout(500)}
   // every pad a song uses has a place for its light

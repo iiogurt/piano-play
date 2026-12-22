@@ -4,6 +4,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
+### Added
+
+- Both hands in Build a Song: all eight songs, with the bass in the left hand and the melody in the right. Start with one left-hand note for each chord, then switch to the fuller left hand. Your take goes on the record, one ring for each hand
+- Both hands in Sheet Music: two layers on one page, to follow or to read yourself
+- Tonight sometimes offers a song you have finished, with both hands
+
+### Fixed
+
+- The key of a record is recognised more reliably when its notes are played short
+
 ## [0.7.0] - 2026-12-22
 
 ### Added
@@ -90,7 +102,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/iiogurt/piano-play/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/iiogurt/piano-play/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/iiogurt/piano-play/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/iiogurt/piano-play/compare/v0.4.0...v0.5.0
