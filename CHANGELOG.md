@@ -4,6 +4,24 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-23
+
+### Added
+
+- The on-screen panel now matches the KeyLab 88 mk3: nine knobs, nine faders, and pads in three rows of four. All 88 keys show when one is connected, or with the All 88 keys button
+- Five new sound controls on knobs 5 to 9: Attack, Decay, Release, Sub and Drive
+- Faders 7 to 9 set the volume of your pads, your keys and everything together
+- A pedal that arrives reversed is turned round by the KeyLab check
+
+### Changed
+
+- The drums in Pulse stand in the same places as the pads
+
+### Fixed
+
+- The KeyLab check drew too few knobs and faders, and could learn factory faders one by one when another fader was touched first
+- A note could jump in volume at the moment you let go of the key
+
 ## [0.11.0] - 2026-12-22
 
 ### Added
@@ -139,7 +157,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/iiogurt/piano-play/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/iiogurt/piano-play/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/iiogurt/piano-play/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/iiogurt/piano-play/compare/v0.8.0...v0.9.0

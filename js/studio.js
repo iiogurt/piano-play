@@ -68,7 +68,7 @@ const bsRing=k=>song().file?fsRing(k):({name:PN[k],v:[.8,.8,.5,.9][k],ev:tile(so
 function bsStage(st){bs.st=st;bs.i=0;bs.y=part().g[0].s-10;bs.got.clear();bs.used.clear();bs.hits.clear();bs.known=false;bs.wait=0}
 /* with both hands you are the bass and the melody, so those rings wait in the background */
 const bandRings=()=>[0,1,2,3].map(k=>!song().file&&k%2?{...bsRing(k),mute:true}:bsRing(k));
-function bsLoad(from){if(tr.on)go(false);from??=bs.want;bs.want=undefined;const F=song().file,n=F?fsPick(from):from===4?4:clamp(from??cfg.build[song().t]??0,0,3);bs.p=n;bs.rings=n===4||F?bandRings():Array.from({length:n},(_,k)=>bsRing(k));setTempo(F?own().at:n===4?Math.round(song().bpm*.75):song().bpm);if(n===4&&whites>=15&&start!==48){start=48;buildKeys(true)}setLen(song().len);bsStage('learn');faders();bsSay();ctl();hint()}
+function bsLoad(from){if(tr.on)go(false);from??=bs.want;bs.want=undefined;const F=song().file,n=F?fsPick(from):from===4?4:clamp(from??cfg.build[song().t]??0,0,3);bs.p=n;bs.rings=n===4||F?bandRings():Array.from({length:n},(_,k)=>bsRing(k));setTempo(F?own().at:n===4?Math.round(song().bpm*.75):song().bpm);if(n===4&&!full&&whites>=15&&start!==48){start=48;buildKeys(true)}setLen(song().len);bsStage('learn');faders();bsSay();ctl();hint()}
 const low=()=>PN[bs.p].toLowerCase();
 function bsSay(){
  if(song().file)return fsSay();
@@ -120,7 +120,8 @@ function bsDemo(){
  if(bs.st==='learn'){if(bs.known)return bsPlay(),ctl();part().g[bs.i].ev.forEach(e=>e.drum?pad(e.n,.8,true):auto(e.n))}
  else if(bs.st==='pressed'&&++bs.wait>10){bsNext();ctl()}
  else if(bs.st==='done'&&++bs.wait>LOOP/.48)stopDemo()}
-let padXs=[];const padX=i=>{const r=$('#pads').children[i].getBoundingClientRect();return r.left+r.width/2-cv.getBoundingClientRect().left};
+/* three pads share a column, so each row gets its own lane */
+let padXs=[];const padX=i=>{const r=$('#pads').children[i].getBoundingClientRect();return r.left+r.width/2+(Math.floor(i/4)-1)*22-cv.getBoundingClientRect().left};
 function dBuild(dt){
  fall([0,'#34231c'],[1,'#1a110e']);const rh=H-T,P_=part(),play=bs.st==='play',R=Math.min(W*.18,rh*.45),cx=W>700?W*.8:W-R-22,cy=T+rh*.5,ph=phase();glow(cx,cy,R*2.6,'#b87650',.24);
  record(cx,cy,R,bs.rings,ph,LEN,song().t.length>18?song().t.slice(0,17)+'…':song().t);
@@ -138,7 +139,7 @@ function dBuild(dt){
    const x=e.drum?padXs[e.n]:keyX(onScreen(e.n)),r=on||play?14:12,col=e.drum?PC[e.n]:e.hand==='l'?'#93bcc0':'#e0a884';
    if(on)glow(x,y,56+sway(1.6)*5,IVORY,.34);c.globalAlpha=fade*(on||play?1:.7);
    if(e.d>4){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r);c.lineTo(x,Math.max(T,y-(e.d-1)*pps));c.stroke()}
-   circ(x,y,r,on?IVORY:col);if(on&&e.hand)ring(x,y,r+4,col,3);if(!e.drum)txt(nm(e.n),x,y+1,16,'#2a1d18','center',SERIF);c.globalAlpha=1}}
+   circ(x,y,r,on?IVORY:col);if(on&&e.drum)txt(PADS[e.n],x,y-r-15,15,IVORY);if(on&&e.hand)ring(x,y,r+4,col,3);if(!e.drum)txt(nm(e.n),x,y+1,16,'#2a1d18','center',SERIF);c.globalAlpha=1}}
  bs.fl=Math.max(0,bs.fl-dt*1.1);const mx=W>700?W*.6:W*.36;
  if(play&&pos<0)txt(String(Math.min(barOf(LEN)/4,Math.ceil(-pos/4))),mx,T+rh*.42,64,IVORY,'center',SERIF);
  else if(bs.fl>0&&bs.fb){c.globalAlpha=Math.min(1,bs.fl*2);txt(bs.fb,W>700?mx:cx,W>700?T+rh*.3:cy-R-20,W>700?26:20,IVORY,'center',SERIF);c.globalAlpha=1}

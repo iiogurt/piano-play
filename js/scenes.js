@@ -154,11 +154,11 @@ function head(i,x,y,r){
  if(j>0)for(let q=0;q<3;q++)ring(x,y,r*(.25+k*1.25-q*.16),col,1.6,j*(1-q*.25));
  circ(x,y,r*(.07+j*.12),col);
  if(on&&cr.k<3)ring(x,y,r+7+sway(2)*1.5,col,1,.6);
- if(r>28)txt(PADS[i],x,y+r+20,14,'#cfc6ba')}
+ W>700?txt(PADS[i],x+r+12,y,14,'#cfc6ba','left'):txt(PADS[i],x,y+r+13,13,'#cfc6ba')}
 function dCrit(dt){
  fall([0,'#262120'],[1,'#171413']);const rh=H-T,py=T+rh*.82;glow(W/2,T+rh*.35,W*.55,'#8a6d4a',.2);
  for(let i=0;i<12;i++)cr.j[i]=Math.max(0,cr.j[i]-dt*1.9);
- const cw=Math.min(W/6.3,190),r=Math.min(cw*.37,rh*.125);for(let i=0;i<12;i++)head(i,W/2+(i%6-2.5)*cw,T+rh*(i<6?.2:.56),r);
+ const cw=Math.min(W/4.2,230),r=Math.min(cw*.36,rh*(W>700?.105:.08));for(let i=0;i<12;i++)head(i,W/2+(i%4-1.5)*cw-(W>700?r*.8:0),T+rh*(.68-Math.floor(i/4)*.265),r);
  const L=LES[Math.min(cr.k,2)],x0=Math.max(24,W*.05),gw=(W-x0*2)/16,cy=py+(H-py)*.5,sp=((heard()-tr.t0)/SD%16+16)%16,q=Math.min(gw*.3,(H-py)*.2);
  c.strokeStyle='#6d6460';c.lineWidth=1;c.beginPath();c.moveTo(x0,cy);c.lineTo(W-x0,cy);c.stroke();
  for(let i=0;i<16;i++){const x=x0+gw*(i+.5),t=i%4?4:10;c.strokeStyle='#8b817a';c.beginPath();c.moveTo(x,cy-t);c.lineTo(x,cy+t);c.stroke();
@@ -195,20 +195,20 @@ const ce={k:0,lv:0,lk:.5,pads:new Set(),soft:false,col:'#aab6ea',sz:1,msg:''};
 const ceSay=x=>say((x?x+' ':'')+(MIS[ce.k]?'Next: '+MIS[ce.k][0]:'You know every main control now. Play freely.'));
 const done=k=>{if(MIS[ce.k]?.[1]===k){ce.k++;ceSay('Well done.');ctl()}};
 function creKey(n,v){ce.lk=(n-36)/60;ce.sz=.9+v*.25;if(Object.keys(held).length>=3)done('chord');if(v<.65)ce.soft=true;else if(ce.soft&&v>.85)done('vel')}
-function creKnob(k,v){const D={tone:'Tone filters the sound from dull to bright.',space:'Space adds reverb, like a bigger room.',echo:'Echo repeats what you play.',wobble:'Wobble bends the pitch back and forth.'};ceSay(D[k]);if(k==='tone'&&v<.12)done('tone');if(k==='space'&&v>.8)done('space')}
+function creKnob(k,v){const D={tone:'Tone filters the sound from dull to bright.',space:'Space adds reverb, like a bigger room.',echo:'Echo repeats what you play.',wobble:'Wobble bends the pitch back and forth.',attack:'Attack is how slowly a note fades in.',decay:'Decay is how long a held note rings.',release:'Release is how long a note lasts after you let go.',sub:'Sub adds a deep tone one octave below.',drive:'Drive pushes the sound until it growls.'};ceSay(D[k]);if(k==='tone'&&v<.12)done('tone');if(k==='space'&&v>.8)done('space')}
 function crePad(i){ce.col=PC[i];ce.sz=1.25;ce.pads.add(i);if(ce.pads.size>=4)done('pads')}
-function creFader(i,v){ceSay(`Fader ${i+1} sets the volume of ${layers[i]?layers[i].name.toLowerCase():'loop layer '+(i+1)}.`);if(v>.95)done('fader')}
+function creFader(i,v){ceSay(i>5?`Fader ${i+1} sets the volume of ${['your pads','your keys','everything'][i-6]}.`:`Fader ${i+1} sets the volume of ${layers[i]?layers[i].name.toLowerCase():'loop layer '+(i+1)}.`);if(v>.95)done('fader')}
 /* the sound as a form: Tone sets the folds, Space the opening, Echo the twist between lines, Wobble the drift */
 function form(cx,cy,R,p,col,hit=0,tw=0,n=34,al=1,lw=1.1){
- const t=rm?0:time,fold=.05+p.tone*p.tone*.3,open=.72-p.space*.5,twist=(.02+p.echo*.09)*33/(n-1);c.lineWidth=lw;c.strokeStyle=col;
+ const t=rm?0:time,fold=.05+p.tone*p.tone*.3,open=.72-p.space*.5,twist=(.02+p.echo*.09)*33/(n-1);c.lineWidth=lw*(1+(p.sub||0)*1.4);c.strokeStyle=col;
  for(let i=0;i<n;i++){const u=i/(n-1),j=u*33,r0=R*(open+(1-open)*u)*(1+hit*.2);c.globalAlpha=(.22+.68*u*u)*al;c.beginPath();
-  for(let k=0;k<=110;k++){const a=k/110*TAU,b=a+i*twist+tw,r=r0*(1+fold*Math.sin(b*5+t*.25)*u+fold*.5*Math.sin(b*3-t*.35+j*.05)+(.015+p.wobble*.12)*Math.sin(a*8+t*2.4+j*.35)+hit*.09*Math.sin(a*12-t*5+j*.2));c.lineTo(cx+Math.cos(a)*r*1.12,cy+Math.sin(a)*r*.86)}c.stroke()}
+  for(let k=0;k<=110;k++){const a=k/110*TAU,b=a+i*twist+tw,r=r0*(1+fold*Math.sin(b*5+t*.25)*u+fold*.5*Math.sin(b*3-t*.35+j*.05)+(p.drive||0)*.035*Math.sin(a*37)+(.015+p.wobble*.12)*Math.sin(a*8+t*2.4+j*.35)+hit*.09*Math.sin(a*12-t*5+j*.2));c.lineTo(cx+Math.cos(a)*r*1.12,cy+Math.sin(a)*r*.86)}c.stroke()}
  c.globalAlpha=1}
 function dCre(dt){
  fall([0,'#1c2340'],[1,'#0f1222']);const rh=H-T,cx=W/2,cy=T+rh*.49;let lvl=0;if(an){an.getByteTimeDomainData(anD);for(const v of anD)lvl=Math.max(lvl,Math.abs(v-128)/128)}ce.lv=ease(ce.lv,lvl,dt,7);ce.sz=ease(ce.sz,1,dt,2.5);
  const hit=ce.lv*.6+(ce.sz-1),R=Math.min(rh*.36,W*.27);ce.tw=ease(ce.tw||0,(ce.lk-.5)*2.4,dt,2);glow(cx,cy,R*2.4,ce.col,.2+hit*.35);
  form(cx,cy,R,P,ce.col,hit,ce.tw);
- for(let i=0;i<6;i++){const v=layers[i]?.v??FV[i],a=(i<3?Math.PI+(i-1)*.3:(4-i)*.3),x1=cx+Math.cos(a)*R*1.65,y1=cy+Math.sin(a)*R*1.25,L=Math.min(R*.9,W/2-Math.abs(x1-cx)-16),dx=Math.sign(Math.cos(a))*Math.max(20,L);c.strokeStyle='#5b6594';c.lineWidth=1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1+dx,y1);c.stroke();circ(x1+dx*v,y1,5,LC[i])}
+ for(let i=0;i<9;i++){const v=layers[i]?.v??FV[i],a=(i<5?Math.PI+(i-2)*.26:(6.5-i)*.26),x1=cx+Math.cos(a)*R*1.65,y1=cy+Math.sin(a)*R*1.25,L=Math.min(R*.9,W/2-Math.abs(x1-cx)-16),dx=Math.sign(Math.cos(a))*Math.max(20,L);c.strokeStyle='#5b6594';c.lineWidth=1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1+dx,y1);c.stroke();circ(x1+dx*v,y1,5,LC[i]||'#c9b9a6')}
  MIS.forEach((m,i)=>{const x=W/2+(i-2.5)*22;i<ce.k?circ(x,H-16,3.5,IVORY):ring(x,H-16,3.5,'#8c97c8',1)})}
 
 /* ableton */

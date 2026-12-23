@@ -55,21 +55,22 @@ select option{background:var(--panel);color:var(--ivory)}
 #live input,#set input[type=checkbox],#set input[type=radio]{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#dcb473}
 #dock{background:linear-gradient(#262124,#131012 70%);border-top:1px solid #4a4246}
 #hw{display:flex;gap:22px;align-items:center;overflow-x:auto;padding:14px max(12px,2vw) 12px;scrollbar-width:none}
-#pads{display:grid;grid-template-columns:repeat(6,minmax(48px,62px));gap:5px;flex:none}
-#pads button{height:44px;border:1px solid #4a4246;border-radius:4px;background:linear-gradient(#322c30,#272225);color:#ddd5ca;font-size:13px;padding:0;touch-action:none;transition:background .5s,color .5s,border-color .5s}
+#pads{display:grid;grid-template-columns:repeat(4,68px);gap:5px;flex:none}
+#pads button{height:38px;border:1px solid #4a4246;border-radius:4px;background:linear-gradient(#322c30,#272225);color:#ddd5ca;font-size:13px;padding:0;touch-action:none;transition:background .5s,color .5s,border-color .5s}
 #pads button.on{background:var(--c);border-color:var(--c);color:var(--ebony);transition:none}
 #pads .want{outline:1.5px solid var(--acc);outline-offset:2px}
-#knobs,#faders{display:flex;gap:10px;flex:none}
-#knobs label,#faders label{display:grid;justify-items:center;gap:6px;font-size:13px;color:var(--soft);position:relative;width:52px}
-#knobs i{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#3a3337 0 55%,#1d191b 57% 100%);border:1px solid #5b5257;position:relative;transform:rotate(calc(var(--v)*270deg - 135deg))}
-#knobs i::after{content:"";position:absolute;left:21px;top:3px;width:2px;height:15px;background:var(--ivory)}
-#knobs input{position:absolute;inset:0;width:100%;height:52px;margin:0;opacity:0;cursor:ew-resize}
+#mix{display:grid;gap:4px;flex:none}
+#knobs,#faders{display:flex;gap:4px}
+#knobs label,#faders label{display:grid;justify-items:center;gap:2px;font-size:13px;line-height:1.15;color:var(--soft);position:relative;width:52px}
+#knobs i{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#3a3337 0 55%,#1d191b 57% 100%);border:1px solid #5b5257;position:relative;transform:rotate(calc(var(--v)*270deg - 135deg))}
+#knobs i::after{content:"";position:absolute;left:14px;top:2px;width:2px;height:11px;background:var(--ivory)}
+#knobs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 #knobs label:focus-within:has(:focus-visible) i{outline:2px solid var(--ivory);outline-offset:2px}
-#faders label{width:44px}
-#faders input{appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:rtl;height:72px;width:28px;margin:0;background:linear-gradient(90deg,transparent 13px,#5b5257 13px 15px,transparent 15px)}
+#faders label{width:52px}
+#faders input{appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;direction:rtl;height:54px;width:28px;margin:0;background:linear-gradient(90deg,transparent 13px,#5b5257 13px 15px,transparent 15px)}
 #faders input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:24px;border-radius:2px;border:0;background:linear-gradient(#f2ece1 0 5px,#8f857c 5px 7px,#f2ece1 7px)}
 #faders input::-moz-range-thumb{width:24px;height:12px;border-radius:2px;border:0;background:#f2ece1}
-#faders span{max-width:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#faders span{max-width:50px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #acts{display:flex;gap:8px;margin-left:auto;flex:none;align-items:center}
 #keys{position:relative;height:clamp(120px,19vh,170px);display:flex;background:#0a0809;border-top:4px solid #6b1f2a;touch-action:none;user-select:none;-webkit-user-select:none}
 #keys button{border:0;padding:0 0 9px;display:flex;align-items:flex-end;justify-content:center;font-size:13px;font-weight:400;touch-action:none}
@@ -144,15 +145,16 @@ nav.more.back{mask-image:linear-gradient(90deg,transparent,#000 56px calc(100% -
 #ck-map .c{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
 #ck-map .p{display:grid;grid-template-columns:repeat(4,30px);gap:6px}
 #ck-map .p i{height:22px;border:1px solid #6b5f58;border-radius:2px;transition:background .3s}
-#ck-map .k{display:flex;gap:12px}
-#ck-map .k i{width:32px;height:32px;border:1px solid #6b5f58;border-radius:50%;position:relative;rotate:calc(-135deg + 270deg*var(--v,.5))}
-#ck-map .k i::after{content:"";position:absolute;left:50%;top:3px;width:2px;height:10px;margin-left:-1px;background:#c9bfb2}
-#ck-map .f{display:flex;gap:22px;padding:0 8px}
-#ck-map .f i{width:2px;height:58px;background:#6b5f58;position:relative}
+#ck-map .m{display:grid;gap:10px}
+#ck-map .k{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
+#ck-map .k i{width:24px;height:24px;border:1px solid #6b5f58;border-radius:50%;position:relative;rotate:calc(-135deg + 270deg*var(--v,.5))}
+#ck-map .k i::after{content:"";position:absolute;left:50%;top:2px;width:2px;height:8px;margin-left:-1px;background:#c9bfb2}
+#ck-map .f{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;justify-items:center}
+#ck-map .f i{width:2px;height:44px;background:#6b5f58;position:relative}
 #ck-map .f i::after{content:"";position:absolute;left:-7px;width:16px;height:8px;border-radius:1px;background:#c9bfb2;bottom:calc((100% - 8px)*var(--v,.5))}
-#ck-map .y{display:flex;height:44px;background:#efe7d9}
+#ck-map .y{position:relative;display:flex;height:44px;background:#efe7d9}
 #ck-map .y i{flex:1;background:#efe7d9;box-shadow:inset -1px 0 #0f0c0d55;transition:background .3s}
-#ck-map .y .b{background:#2c2628;height:62%}
+#ck-map .y .b{position:absolute;width:1.2%;background:#2c2628;height:62%;box-shadow:none}
 #ck-map .want{border-color:#dcb473;box-shadow:0 0 0 2px #dcb47366}
 #ck-map .f .want{box-shadow:0 0 0 3px #dcb47366}
 #ck-map .y .want{background:#dcb473}
@@ -181,3 +183,6 @@ nav.more.back{mask-image:linear-gradient(90deg,transparent,#000 56px calc(100% -
 #imp button:disabled{opacity:.45}
 #imp #im-note{min-height:3em}
 #ctl select{max-width:230px;text-overflow:ellipsis}
+#keys.full button{font-size:12px;line-height:1.15;padding-bottom:6px}
+#acts{flex-wrap:wrap}
+@media(max-width:700px){#pads button{height:44px}}

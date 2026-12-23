@@ -1,5 +1,5 @@
 "use strict";
-const VERSION='0.11.0';
+const VERSION='0.12.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
 const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';
@@ -22,11 +22,15 @@ const PADS=['Kick','Snare','Hat','Open hat','Clap','Rim','Low tom','High tom','S
 const LC=['#dcb473','#93bcc0','#d1919c','#aebf93','#aea2cf','#ece5d8'],PC=[...LC,...LC];
 let mode='tonight',prev=null,wipe=1,W=0,H=0,T=0,time=0,demo=false,start=innerWidth<700?60:48,whites=15;
 
-const P={tone:.7,space:.3,echo:.1,wobble:.05};
+/* the nine knobs, left to right */
+const PDEF={tone:.7,space:.3,echo:.1,wobble:.05,attack:0,decay:.5,release:.3,sub:0,drive:0},P={...PDEF};
+/* faders 1 to 6 are loop layers, the last three mix what you play and everything together. .8 is normal */
+const FV=[.8,.8,.8,.5,.5,.5,.8,.8,.8],FN=['Pads','Keys','Master'];
+let full=false,oct=60;
 
 
 /* saved settings and progress */
-const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,nights:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},rel:'',backed:0,lag:0,lagS:0,koi:0,best:0,stat:{},songs:{},real:false,done:[]};
+const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,nights:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},rel:'',backed:0,lag:0,lagS:0,flip:false,wide:0,koi:0,best:0,stat:{},songs:{},real:false,done:[]};
 try{const o=JSON.parse(localStorage.getItem('piano-play'));if(o&&typeof o==='object')for(const k in cfg)if(typeof o[k]===typeof cfg[k]&&Array.isArray(o[k])===Array.isArray(cfg[k]))cfg[k]=o[k]}catch(e){}
 /* your own record, set aside while a session plays its backing. Nothing may be saved over it meanwhile. */
 /* a step is a sixteenth note. The length of a record also says how it counts: these three have three beats to a bar, the rest four */
