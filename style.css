@@ -224,6 +224,11 @@ nav.more.back{mask-image:linear-gradient(90deg,transparent,#000 56px calc(100% -
 /* hands over the keys, with a ledge in front for the palms */
 #kb{position:relative;background:linear-gradient(#0a0809,#1c1719 9px)}
 #kb canvas{pointer-events:none;z-index:3}
-.hands #kb{padding-bottom:52px}
+.hands #keys{height:clamp(120px,21vh,180px)}
+.hands #kb{padding-bottom:clamp(64px,16vh,150px)}
+.hands :is(#pads,#mix){display:none}.hands #hw{padding-block:8px}.hands #acts{max-width:none}
+#look{position:absolute;bottom:14px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(#17151a,#0c0a0c);overflow:hidden}
+#look canvas{cursor:grab}#look canvas:active{cursor:grabbing}
+#lk-x{position:absolute;right:2px;top:2px;width:40px;height:40px;border:0;background:none;font-size:22px;color:var(--soft)}#lk-x:hover{color:var(--ivory)}
 #acts{max-width:560px;min-width:290px;flex:0 1 auto;justify-content:flex-end}
-@media(max-width:700px){#mb{padding:6px 12px;gap:10px}.hands #kb{padding-bottom:44px}#menu .top h2{flex:1}#mn-q{order:3;flex-basis:100%}#mn-g{grid-template-columns:1fr 1fr}#mn-g h3{padding:0 8px}#mn-g button{padding:10px 8px}#mn-g .go{padding:0}#mn-g .go div{grid-template-columns:1fr;padding:0}}
+@media(max-width:700px){#mb{padding:6px 12px;gap:10px}.hands #kb{padding-bottom:84px}#menu .top h2{flex:1}#mn-q{order:3;flex-basis:100%}#mn-g{grid-template-columns:1fr 1fr}#mn-g h3{padding:0 8px}#mn-g button{padding:10px 8px}#mn-g .go{padding:0}#mn-g .go div{grid-template-columns:1fr;padding:0}}

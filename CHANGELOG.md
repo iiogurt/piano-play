@@ -4,6 +4,22 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-23
+
+### Added
+
+- Hands with a real shape: knuckles, curved fingers, a thumb on its side, a wrist and a forearm. Each playing fingertip lands on its key, and the rest of the hand follows as a real one does: it leans in for black keys, opens for octaves, passes the thumb under in scales, sinks a little as you press and lifts to move
+- A side view that shows how high to hold the wrist and how round to keep the fingers. Drag it to look from another side. It appears on wide screens when there is room, and can be turned off in Set up
+
+### Changed
+
+- While hands are shown, the pads and knobs on screen make room for the wrists. They still work on the controller
+- On a computer without hardware graphics the hands are drawn more simply, so that sound and timing stay steady
+
+### Fixed
+
+- In octaves the hand on screen now stays open, instead of closing between notes
+
 ## [0.13.0] - 2026-12-23
 
 ### Added
@@ -173,7 +189,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/iiogurt/piano-play/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/iiogurt/piano-play/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/iiogurt/piano-play/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/iiogurt/piano-play/compare/v0.10.0...v0.11.0
