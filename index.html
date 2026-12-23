@@ -19,6 +19,7 @@
 <div id="live" hidden></div>
 <div id="shelf" hidden></div>
 <div id="drl" hidden></div>
+<div id="look" hidden><canvas id="lk" aria-hidden="true"></canvas><button id="lk-x" aria-label="Close the side view">×</button></div>
 <div id="toast" role="status"></div>
 </main>
 <section id="dock" aria-label="Virtual KeyLab">
@@ -65,6 +66,7 @@
 <h3>Hands</h3>
 <p>Shows where to place each hand and which finger plays next. Fingers are numbered from the thumb: 1 is the thumb, 5 the little finger.</p>
 <div class="row"><label>On the keyboard <select id="hset"><option value="0">Show hands</option><option value="1">Finger numbers only</option><option value="2">Neither</option></select></label></div>
+<label class="opt"><input type="checkbox" id="lset"><span>Side view, when there is room for it. Watch how the wrist and knuckles are held. Drag it to look from another side.</span></label>
 <h3>Timing</h3>
 <p id="tm-sum"></p>
 <div class="row"><button id="tm-go">Check my timing</button></div>
@@ -113,6 +115,7 @@
 <script src="js/train.js"></script>
 <script src="js/evening.js"></script>
 <script src="js/drills.js"></script>
+<script src="js/hand3d.js"></script>
 <script src="js/hands.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/app.js"></script>

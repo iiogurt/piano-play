@@ -6,7 +6,7 @@ Learn piano, note reading, drum pads and looping with a MIDI controller (made fo
 
 **[Open the app](https://iiogurt.github.io/piano-play/)** · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-![Song Garden and a drill with hands on the keys, the drill list, and Build a Song](docs/scenes.jpg)
+![Song Garden, a scale and an octave drill, and Build a Song, with hands on the keys and the side view](docs/scenes.jpg)
 
 | Scene | What you learn |
 |---|---|
@@ -32,7 +32,7 @@ Open the app in **Chrome** (Safari has no MIDI support), press **Set up**, then 
 On a KeyLab mk3, press **Prog** and choose a User program. **Check my KeyLab** in Set up tests every kind of control in about two minutes, and **Check my timing** makes "early" and "late" right for your speakers or headphones.
 To use it offline, download the ZIP from the [latest release](https://github.com/iiogurt/piano-play/releases/latest) and open `index.html`. There is nothing to install.
 
-**Hands** on the keys show where to place each hand and which finger plays next. The **Menu** (or `/`) has every scene, and finds any drill, song or setting.
+**Hands** on the keys show where to place each hand and which finger plays next, and a **side view** shows how to hold the wrist and fingers. The **Menu** (or `/`) has every scene, and finds any drill, song or setting.
 
 Computer keyboard: `A` to `;` for notes, the number row for pads, Shift to play harder.
 
@@ -65,7 +65,8 @@ Plain scripts with no build step, loaded in this order:
 - `js/train.js` Echo, Touch and Sound Match
 - `js/evening.js` Tonight and Sheet Music
 - `js/drills.js` the drills, as readable lists of notes and fingers, and practising them
-- `js/hands.js` works out fingering and draws the hands
+- `js/hands.js` works out fingering and how the hands move
+- `js/hand3d.js` is the hand itself: bones, posture, skin and light, with no outside libraries
 - `js/menu.js` the menu and its search
 - `js/app.js` navigation, buttons, drawing loop
 - `js/care.js` KeyLab check, backup and restore
