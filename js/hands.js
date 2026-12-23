@@ -107,8 +107,8 @@ function holdOf(S,d,key,dt){
  const t=tipsOf(S,d),x=S.s*S.f[3].w*KW,c=S.s*BODY,arm=[c+21+.5*(x-(c+15)),3.2,37],w=H3.palmFor(t,arm,S.tuck);w.y+=Math.min(1.6,S.v*.16)*.7-S.press*.28;
  const m=S[key]??={...w};for(const i in w)m[i]=S.fresh?w[i]:ease(m[i],w[i],dt,i==='y'?13:i==='x'||i==='z'?11:7);return H3.hold(t,m,arm,d)}
 const drawn=(k,S,h)=>({k,rows:H3.boneRows(h.bones),on:[0,...S.f.slice(1).map(F=>F.o)]});
-/* keep it smooth on a slow machine: fewer pixels first, then fewer frames for the side view */
-let hms=16,hn=0;const pace=dt=>{if(!dt||document.hidden)return;hms+=(Math.min(.05,dt)*1000-hms)*.03;if(++hn%90===0){const g=H3.gpu;if(hms>27&&g.q>.35)g.q*=.75;else if(hms<18.5&&g.q<1)g.q=Math.min(1,g.q*1.15)}};
+/* keep it smooth on a slow machine: fewer pixels first, then fewer frames for the side view, and at last the simple drawing */
+let hms=16,hn=0;const pace=dt=>{if(!dt||document.hidden)return;hms+=(Math.min(.05,dt)*1000-hms)*.03;if(++hn%90===0){const g=H3.gpu;if(hms>27&&g.q>.35)g.q*=.75;else if(hms>42&&g.gl&&!g.force){g.off=true;g.gl=null}else if(hms<18.5&&g.q<1)g.q=Math.min(1,g.q*1.15)}};
 const box_=[2.28,2,15],WHITE=[.93,.9,.84],DARK_=[.03,.028,.032];
 /* a strip of keyboard for the side view. Keys that are held go down */
 function keysNear(box,x,lit_){
@@ -126,7 +126,7 @@ function drawLook(hands,q,dt){
  const xs=hands.map(o=>o.k==='l'?-o.H.palm.x:o.H.palm.x),x=xs.reduce((a,b)=>a+b,0)/xs.length,two=hands.length>1,sep=two?Math.abs(xs[0]-xs[1]):0,to=[x,1.6,1.4],base=two?1.02:hands[0].k==='l'?1.3:-1.3,az=(look.az??0)+base;
  look.to=look.to&&Math.abs(look.to[0]-x)<40?look.to.map((v,i)=>ease(v,to[i],dt,5)):to;look.b=look.b==null||rm?az:ease(look.b,az,dt,6);look.d=ease(look.d??46,46+sep*.85,dt,5);const d=look.d,c_=look.to,eye=[c_[0]+d*Math.sin(look.b)*Math.cos(look.el),c_[1]+d*Math.sin(look.el),c_[2]+d*Math.cos(look.b)*Math.cos(look.el)];
  const lit_=new Map();for(const o of hands)o.S.p&&[1,2,3,4,5].forEach(f=>{const p=o.S.o[f];if(p?.on)lit_.set(p.w,o.k)});
- const z=Math.max(.5,H3.gpu.q),w=Math.round(lk.width*z),h=Math.round(lk.height*z),M=H3.lens(eye,c_,.42,w/h),pic=H3.shoot(w,h,M,[...eye,1],hands,box=>keysNear(box,x,lit_));if(!pic)return;
+ const z=Math.max(.4,H3.gpu.q),w=Math.round(lk.width*z),h=Math.round(lk.height*z),M=H3.lens(eye,c_,.42,w/h),pic=H3.shoot(w,h,M,[...eye,1],hands,box=>keysNear(box,x,lit_));if(!pic)return;
  lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,lk.width,lk.height);lc.drawImage(pic,0,0,w,h,0,0,lk.width,lk.height);lc.setTransform(hd,0,0,hd,0,0);
  for(const o of hands)for(let f=1;f<=5;f++)if(o.S.f[f].on){const p=o.H.tips[f];if(H3.behind([eye[0]*o.S.s,eye[1],eye[2]],p,o.H,f))continue;const[a,b]=H3.project(M,[p[0]*o.S.s,p[1]-1.7,p[2]-.6],look.w,look.h);badge(lc,a,b+8,f,o.k,11,15)}}
 function badge(x,a,b,f,k,r,z){x.beginPath();x.arc(a,b,r+1.6,0,TAU);x.fillStyle=IVORY;x.fill();x.beginPath();x.arc(a,b,r,0,TAU);x.fillStyle=SKIN[k].on;x.fill();x.font=`600 ${z}px "Instrument Sans",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(f,a,b+1)}
@@ -141,7 +141,7 @@ function drawHands(dt){
   if(solid){const h=holdOf(S,d,'m',dt);hands.push({...drawn(k,S,h),S,h});continue}
   if(!wait_)drawHand(k,S,kh,kw)}
  if(solid&&hands.length){
-  const z=Math.max(.5,H3.gpu.q),w=Math.round(hw*hd*z),h=Math.round(hh*hd*z),x0=keyAt(0,kw),pic=H3.shoot(w,h,H3.above(w,h,px*hd*z,x0*hd*z,kh*hd*z),[0,1,H3.LEAN,0],hands);
+  const z=Math.max(.4,H3.gpu.q),w=Math.round(hw*hd*z),h=Math.round(hh*hd*z),x0=keyAt(0,kw),pic=H3.shoot(w,h,H3.above(w,h,px*hd*z,x0*hd*z,kh*hd*z),[0,1,H3.LEAN,0],hands);
   if(pic){hc.globalAlpha=Math.max(...hands.map(o=>o.S.a));hc.drawImage(pic,0,0,w,h,0,0,hw,hh);hc.globalAlpha=1}
   const at_=(p,s)=>[x0+p[0]*s*px,kh+(p[2]-p[1]*H3.LEAN)*px];
   for(const{k,S,h:H_}of hands){hc.globalAlpha=S.a;const u=clamp(px*1.1,13,20);for(let f=1;f<=5;f++){const o=S.f[f];if(o.on){const[x,y]=at_(H_.tips[f],S.s);badge(hc,x,y-u*1.35,f,k,u*.72,Math.max(14,u*.95));}else if(!(f===1&&S.tuck)){const[x,y]=at_(H_.mids[f],S.s);hc.font=`600 ${Math.max(13,u*.8)}px "Instrument Sans",sans-serif`;hc.textAlign='center';hc.textBaseline='middle';hc.fillStyle='#4a2a1ccc';hc.fillText(f,x,y+1)}}

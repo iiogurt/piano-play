@@ -296,12 +296,14 @@ const T={
   /* an octave opens the hand, and a scale puts the thumb under before it is needed */
   assert.deepEqual(await p.evaluate(()=>{const g=(id,i)=>{const d=DRILLS.find(x=>x.id===id);return pose({seq:handsOf(d,d.ev).r,i,show:true},'r')},a=g('octave-r',0),b=g('c-r',2);return[a[5].w-a[1].w,!!b[1].tuck]}),[7,true])},
  async 'the hand moves without jumps, and the side view opens, turns and closes'(p){
-  await p.evaluate(()=>{H3.force();H3.skinReady(true)});assert.equal(await p.evaluate(()=>{const F={w:20};let top=0,last=20,over=0;for(let i=0;i<90;i++){glide(F,27,1/60);top=Math.max(top,Math.abs(F.w-last));over=Math.max(over,F.w);last=F.w}return top<1&&over<27.01&&Math.abs(F.w-27)<.01}),true);
+  await p.evaluate(()=>{H3.force();H3.gpu.q=.34;H3.skinReady(true)});assert.equal(await p.evaluate(()=>{const F={w:20};let top=0,last=20,over=0;for(let i=0;i<90;i++){glide(F,27,1/60);top=Math.max(top,Math.abs(F.w-last));over=Math.max(over,F.w);last=F.w}return top<1&&over<27.01&&Math.abs(F.w-27)<.01}),true);
   await p.evaluate(()=>setMode('garden'));await p.waitForFunction(()=>!$('#look').hidden&&H3.gpu.gl&&lc.getImageData(0,0,lk.width,lk.height).data.some(v=>v>60));
   const b=await p.locator('#lk').boundingBox();await p.mouse.move(b.x+80,b.y+80);await p.mouse.down();await p.mouse.move(b.x+140,b.y+90);await p.mouse.up();assert(await p.evaluate(()=>look.az<-.3));
   await p.click('#lk-x');await p.waitForFunction(()=>$('#look').hidden);await p.reload();assert.equal(await p.evaluate(()=>cfg.look),false)},
  async 'without a graphics chip the hands are still drawn'(p){
   await p.evaluate(()=>{setMode('garden')});await p.waitForFunction(()=>H3.gpu.off&&hs.r.a>.5&&hc.getImageData(0,0,hv.width,hv.height).data.some(v=>v));assert.equal(await p.evaluate(()=>$('#look').hidden),true)},
+ async 'a computer that cannot keep up gets the simple hands'(p){
+  assert.deepEqual(await p.evaluate(()=>{const g=H3.gpu;g.off=false;g.force=false;g.gl={};const q=[];for(let i=0;i<900;i++){pace(.05);if(i%90===0)q.push(g.q)}return[g.off,q.at(-1)<.36]}),[true,true])},
  async 'drills: choose, learn, play in time, move on'(p){
   await p.evaluate(()=>{window.onBeat=(gs,hit)=>{const q=[...gs],f=()=>{while(q.length&&heard()>=tr.t0+q[0].s*SD)hit(q.shift());if(q.length)setTimeout(f,4)};f()};setMode('drills')});
   await p.selectOption('#dsk','two');await p.selectOption('#dlv','2');assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#drl .dc')].map(b=>b.dataset.d)),['mirror','hold']);await p.click('#drl .next');assert.equal(await p.textContent('h1'),'Right hand at home');assert.equal(await p.evaluate(()=>bpm),50);
@@ -373,6 +375,6 @@ const T={
  const run=async([n,f])=>{const x=await b.newContext({viewport:{width:1280,height:860}}),p=await x.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(8000);
   try{await p.addInitScript(fake);await p.goto(URL_);await f(p);assert.deepEqual(errs,[]);console.log('ok   '+n)}catch(e){bad++;console.log('FAIL '+n+'\n     '+String(e.message).slice(0,500),errs)}await x.close()};
  /* four at a time, and the next one starts as soon as one is done. Tests that play or measure in real time follow with fewer neighbours, so they measure the app and not a busy machine */
- const exact=([n])=>/in time|clock stutters|^timing:|^build a song|^records and|^a session|songs: import/.test(n),lanes=(k,q)=>Promise.all(Array.from({length:k},async()=>{while(q.length)await run(q.shift())}));
+ const exact=([n])=>/in time|clock stutters|^timing:|^build a song|^records and|^a session|songs: import|moves without jumps/.test(n),lanes=(k,q)=>Promise.all(Array.from({length:k},async()=>{while(q.length)await run(q.shift())}));
  await lanes(4,all.filter(x=>!exact(x)));await lanes(2,all.filter(exact));
  await b.close();process.exit(bad?1:0)})();
