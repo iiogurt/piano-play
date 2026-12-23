@@ -105,13 +105,13 @@ const T={
   assert.deepEqual(m.s,m.real);assert(m.want.length===m.real.length&&m.want.every((w,i)=>Math.abs(w-m.real[i])<=1),'played '+m.real);
   await p.click('#bshelf');assert.equal(await p.evaluate(()=>mode+shelf.length+picked().name),'shelf1Ode to Joy')},
  async 'shelf: play, rename, open, remove, survives reload'(p){
-  await p.click('nav [data-m=vinyl]');await p.click('#keepit');await p.evaluate(()=>{const r=copy(shelf[0]);r.id-=5000;r.bpm=120;r.name='Second';shelf.push(r);saveShelf()});
-  await p.reload();await p.click('nav [data-m=shelf]');assert.equal(await p.locator('#shelf .rec').count(),2);
+  await p.click('#mb');await p.click('#mn-g [data-m=vinyl]');await p.click('#keepit');await p.evaluate(()=>{const r=copy(shelf[0]);r.id-=5000;r.bpm=120;r.name='Second';shelf.push(r);saveShelf()});
+  await p.reload();await p.click('#mb');await p.click('#mn-g [data-m=shelf]');assert.equal(await p.locator('#shelf .rec').count(),2);
   await p.locator('#shelf .rec').nth(1).click();assert(await p.evaluate(()=>tr.on&&bpm===120&&cfg.bpm===96));
   await p.fill('#rname','<b>Evening</b> asdf');await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>shelf[1].name),'<b>Evening</b> asdf');assert.equal(await p.locator('#shelf b').count(),0);
   await p.click('#sopen');assert.equal(await p.textContent('#bpm'),'120 BPM');assert.equal(await p.evaluate(()=>mode),'vinyl');
   await p.selectOption('#more','4');assert.equal(await p.textContent('#bpm'),'96 BPM');
-  await p.click('nav [data-m=shelf]');await p.click('#sdel');assert.equal(await p.evaluate(()=>shelf.length),2);await p.click('#sdel');assert.equal(await p.evaluate(()=>shelf.length),1);
+  await p.click('#mb');await p.click('#mn-g [data-m=shelf]');await p.click('#sdel');assert.equal(await p.evaluate(()=>shelf.length),2);await p.click('#sdel');assert.equal(await p.evaluate(()=>shelf.length),1);
   await p.click('#sdel');await p.click('#sdel');assert(await p.isVisible('#sbuild'))},
  async 'free play finds the key and fades the glow'(p){
   await p.evaluate(()=>setMode('free'));assert.match(await p.textContent('#line'),/A minor/);await p.click('#go');await p.waitForTimeout(500);
@@ -247,10 +247,10 @@ const T={
   await p.evaluate(()=>{layers=[{name:'Mine',v:.5,ev:[E(3,61,2)]}];cfg.bpm=111;save();saveCfg();setMode('tonight')});const kept=()=>p.evaluate(()=>[localStorage.getItem('piano-play-loops'),JSON.parse(localStorage.getItem('piano-play')).bpm,JSON.parse(localStorage.getItem('piano-play')).len]);const a=await kept();
   await p.selectOption('#slen','1');await p.click('#sesgo');assert.equal(await p.evaluate(()=>mode),'koi');assert.match(await p.textContent('#ses'),/1 of 4.*Notes.*1:00/);
   await p.evaluate(()=>sesTick(61));assert.match(await p.textContent('#ses'),/move on when you like/);
-  await p.click('#ses [data-s=next]');assert.equal(await p.evaluate(()=>mode),'echo');await p.click('#ses [data-s=next]');assert.equal(await p.evaluate(()=>mode),'pulse');await p.click('#ses [data-s=next]');
+  await p.click('#ses [data-s=next]');assert.deepEqual(await p.evaluate(()=>[mode,dr.d.id]),['drills','home-r']);await p.click('#ses [data-s=next]');assert.equal(await p.evaluate(()=>mode),'pulse');await p.click('#ses [data-s=next]');
   assert.deepEqual(await p.evaluate(()=>[mode,tr.on,layers.length,LEN,bpm]),['free',true,3,64,76]);await p.evaluate(()=>{setF(0,.33);saveCfg()});assert.deepEqual(await kept(),a);
   for(const n of[69,72,76,74]){await p.evaluate(n=>{noteOn(n);setTimeout(()=>noteOff(n),150)},n);await p.waitForTimeout(220)}
-  await p.click('nav [data-m=vinyl]');assert.deepEqual(await p.evaluate(()=>[layers[0].name,bpm,LEN]),['Mine',111,32]);await p.click('#ses [data-s=back]');assert.equal(await p.evaluate(()=>layers.length),3);
+  await p.click('#mb');await p.click('#mn-g [data-m=vinyl]');assert.deepEqual(await p.evaluate(()=>[layers[0].name,bpm,LEN]),['Mine',111,32]);await p.click('#ses [data-s=back]');assert.equal(await p.evaluate(()=>layers.length),3);
   await p.click('#ses [data-s=next]');assert.match(await p.textContent('#line'),/Blue hour.*on your shelf/);
   assert.deepEqual(await p.evaluate(()=>[shelf[0].layers.map(l=>l.name),shelf[0].layers[3].ev.map(e=>e.n).sort(),layers[0].name,cfg.bpm]),[['Beat','Bass','Chords','You'],[69,72,74,76],'Mine',111]);assert.deepEqual(await kept(),a);
   await p.click('#seshear');assert(await p.evaluate(()=>mode==='shelf'&&tr.on));
@@ -268,6 +268,49 @@ const T={
   await tx([0xB0,73,10],[0xB0,73,40],[0xB0,73,70]);await p.waitForFunction(()=>/pedal/.test(document.querySelector('#ck-ask').textContent));await tx([0xB0,64,127],[0xB0,64,0]);
   assert.match(await ask(),/ready/);const rep=await p.inputValue('#ck-rep');assert.match(rep,/Keys: A0 to C8, channel 1\nStrength: soft 20, loud 110\nPads: factory.*\nKnobs: factory layout, channel 1\nFaders: factory/);
   assert.deepEqual(await p.evaluate(()=>[cfg.pads,cfg.cc,cfg.rel,JSON.stringify(cfg.stat)===miss]),[{},{},'',true]);await p.click('#ck-x');await p.evaluate(()=>{fk.tx(0x90,60,99)});assert(await p.evaluate(()=>60 in held&&!fk.a.inputs.get('KeyLab 88 mk3 DAW').onmidimessage))},
+ async 'every drill is well formed, with fingers a hand can play'(p){
+  const r=await p.evaluate(()=>{const bad=[],ids=new Set();DRILLS.forEach(d=>{const no=m=>bad.push(d.id+': '+m);if(ids.has(d.id))no('id twice');ids.add(d.id);if(!SKILLS.some(([k])=>k===d.k)||!LVL[d.l]||!d.t||!d.tip)no('incomplete');if(!LENS.includes(d.len)||d.ev.some(e=>e.s+e.d>d.len))no('length');
+    if(d.ev[0].drum)return;const h=handsOf(d,d.ev);for(const k of['l','r']){const q=h[k],s=k==='l'?-1:1;q.forEach((g,i)=>{const a=g.ns.map(x=>[s*x.n,x.f]).sort((x,y)=>x[0]-y[0]);if(a.some(([n,f],j)=>!(f>=1&&f<=5)||j&&f<=a[j-1][1]))no('chord '+k+' '+i);if(a.length>1&&a.at(-1)[0]-a[0][0]>12)no('too wide');
+      const b=q[i+1];if(!b||a.length>1||b.ns.length>1)return;const[x,y]=[g.ns[0],b.ns[0]],up=s*(y.n-x.n);if(b.s-g.s>4||!up)return;if(x.f===y.f)no(`same finger twice ${k} ${i}`);
+      // fingers cross only by way of the thumb, and only by a step or two
+      if(Math.sign(up)!==Math.sign(y.f-x.f)&&(x.f!==1&&y.f!==1||Math.abs(up)>5))no(`crossing ${k} ${i}`);if(d.k!=='jumps'&&d.id!=='wide-l'&&Math.sign(up)===Math.sign(y.f-x.f)&&reach(x.f,y.f,up)>7)no(`stretch ${k} ${i}: ${reach(x.f,y.f,up)}`)})}});
+   return{bad,n:DRILLS.length,lv:[1,2,3,4,5].map(l=>DRILLS.filter(d=>d.l===l).length),sk:SKILLS.map(([k])=>DRILLS.filter(d=>d.k===k).length)}});
+  assert.deepEqual(r.bad,[]);assert(r.n>60&&r.lv.every(x=>x>5)&&r.sk.every(x=>x>4),JSON.stringify(r))},
+ async 'fingers for songs: known scales, home positions, whole chords'(p){
+  const f=(ns,h)=>p.evaluate(([ns,h])=>finger(ns.map((n,i)=>({s:i*4,ns:[].concat(n)})),h).map(m=>[...m.values()].join('')).join(' '),[ns,h]);
+  assert.equal(await f([60,62,64,65,67,69,71,72],'r'),'1 2 3 1 2 3 4 5');assert.equal(await f([48,50,52,53,55,57,59,60],'l'),'5 4 3 2 1 3 2 1');assert.equal(await f([64,64,65,67,67,65,64,62,60],'r'),'3 3 4 5 5 4 3 2 1');
+  assert.equal(await f([[60,64,67],[59,62,67],[60,65,69]],'r'),'135 125 135');assert.equal(await f([[48,52,55]],'l'),'135');
+  // every note of every song gets a finger, and the hand sits on the key to play
+  const r=await p.evaluate(()=>{const bad=[];BUILD.forEach(b=>[...b.parts.slice(1),...b.two].forEach((P_,i)=>{const h=handsOf(P_,P_.ev,i===0?'l':'r');for(const k of['l','r'])h[k].forEach((g,j)=>{if(g.ns.some(x=>!(x.f>=1&&x.f<=5)))bad.push([b.t,i,j]);const o=pose({seq:h[k],i:j,show:true},k),s=k==='l'?-1:1;for(let q=2;q<=5;q++)if(!(s*(o[q].w-o[q-1].w)>=.45))bad.push([b.t,i,j,'fingers cross',q]);g.ns.forEach(x=>{if(!o[x.f].on)bad.push('off')})})}));return bad.slice(0,6)});assert.deepEqual(r,[])},
+ async 'hands show in lessons, stay quiet where they would give the answer away, and can be turned off'(p){
+  const on=()=>p.evaluate(()=>{const q=handsNow(),o={};for(const k in q)o[k]=[1,2,3,4,5].filter(f=>pose(q[k],k)[f].on);return o}),ink=()=>p.evaluate(()=>hc.getImageData(0,0,hv.width,hv.height).data.some(v=>v));
+  await p.evaluate(()=>setMode('garden'));assert.deepEqual(await on(),{r:[3]});await p.waitForFunction(()=>hs.r.a>.5);assert(await ink());
+  await p.evaluate(()=>{setMode('koi');koiFill()});assert.deepEqual(await on(),{r:[]});await p.evaluate(()=>{koi.miss=2});assert.equal((await on()).r.length,1);await p.evaluate(()=>setMode('echo'));assert.deepEqual(await on(),{r:[]});
+  await p.evaluate(()=>{setMode('build');bsLoad(1)});assert.deepEqual(Object.keys(await on()),['l']);await p.evaluate(()=>bsLoad(0));assert.deepEqual(await on(),{});await p.evaluate(()=>bsLoad(4));assert.deepEqual(await on(),{l:[5],r:[3]});
+  const h0=await p.evaluate(()=>$('#kb').offsetHeight);await p.selectOption('#hsel','2');await p.waitForFunction(()=>!hc.getImageData(0,0,hv.width,hv.height).data.some(v=>v));assert(await p.evaluate(h=>$('#kb').offsetHeight<h,h0));await p.reload();assert.equal(await p.evaluate(()=>cfg.hands+$('#hset').value),'22');await p.evaluate(()=>{setHands(1);setMode('garden')});await p.waitForFunction(()=>hc.getImageData(0,0,hv.width,hv.height).data.some(v=>v))},
+ async 'drills: choose, learn, play in time, move on'(p){
+  await p.evaluate(()=>{window.onBeat=(gs,hit)=>{const q=[...gs],f=()=>{while(q.length&&heard()>=tr.t0+q[0].s*SD)hit(q.shift());if(q.length)setTimeout(f,4)};f()};setMode('drills')});
+  await p.selectOption('#dsk','two');await p.selectOption('#dlv','2');assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#drl .dc')].map(b=>b.dataset.d)),['mirror','hold']);await p.click('#drl .next');assert.equal(await p.textContent('h1'),'Right hand at home');assert.equal(await p.evaluate(()=>bpm),50);
+  await p.evaluate(()=>noteOn(65));assert.match(await p.textContent('#line'),/That was F\. Play C with finger 1/);await p.evaluate(()=>noteOn(72));assert.match(await p.textContent('#line'),/wrong place.*lower/);
+  const learn=()=>p.evaluate(()=>{for(const g of dr.d.g)g.ev.forEach(e=>{if(e.drum)pad(e.n);else{noteOn(e.n);noteOff(e.n)}})});await learn();assert.match(await p.textContent('#line'),/2 slips/);assert.equal(await p.evaluate(()=>cfg.drill['home-r']),1);
+  // slower than full speed counts as in time; the best result is kept
+  await p.evaluate(()=>{dr.d.bpm=170;setTempo(160)});await p.click('#dplay');await p.evaluate(()=>onBeat(dr.d.g,g=>{noteOn(g.ev[0].n);noteOff(g.ev[0].n)}));await p.waitForFunction(()=>dr.st==='done',null,{timeout:15000});assert.equal(await p.evaluate(()=>cfg.drill['home-r']),2);
+  await p.click('#dfast');assert.equal(await p.evaluate(()=>bpm),170);await p.evaluate(()=>onBeat(dr.d.g,g=>{noteOn(g.ev[0].n);noteOff(g.ev[0].n)}));await p.waitForFunction(()=>dr.st==='done',null,{timeout:15000});assert.equal(await p.evaluate(()=>cfg.drill['home-r']),3);
+  await p.click('#dnext');assert(await p.evaluate(()=>dr.d.id!=='home-r'&&dr.d.l===1&&dr.st==='learn'));
+  // pads, and two hands on a narrow screen; your own tempo is untouched
+  await p.evaluate(()=>drOpen('kick-snare'));await learn();assert.equal(await p.evaluate(()=>cfg.drill['kick-snare']),1);assert.equal(await p.evaluate(()=>cfg.bpm),96);
+  await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>whites===10);await p.evaluate(()=>drOpen('mirror'));await p.evaluate(()=>{for(const g of dr.d.g)g.ev.forEach(e=>noteOn(drNote(e)))});assert.equal(await p.evaluate(()=>cfg.drill.mirror),1);
+  await p.click('#demo');assert(await p.evaluate(()=>demo));await p.click('#dall');assert(await p.evaluate(()=>!dr.d&&!$('#drl').hidden&&!demo));await p.reload();assert.equal(await p.evaluate(()=>cfg.drill['home-r']),3)},
+ async 'menu: every scene has a place, and search finds everything'(p){
+  assert(await p.evaluate(()=>M.every(m=>SECT.some(([k])=>k===m.s))&&M.every(m=>DR[m.id]&&TT[m.id])));
+  await p.click('#mb');assert.equal(await p.locator('#mn-g section:not(.go) button').count(),14);await p.click('#mn-g [data-m=touch]');assert.deepEqual(await p.evaluate(()=>[mode,mdl.open,[...document.querySelectorAll('nav button')].map(b=>b.dataset.m)]),['touch',false,['drills','echo','pulse','touch']]);
+  // typing searches and never plays the piano
+  const n=await p.evaluate(()=>hist.length);await p.keyboard.press('/');await p.keyboard.type('greensl');assert.equal(await p.evaluate(()=>hist.length),n);await p.keyboard.press('Enter');assert.deepEqual(await p.evaluate(()=>[mode,song().t]),['build','Greensleeves']);
+  const go_=async(q,t)=>{await p.click('#mb');await p.fill('#mn-q',q);await p.click(`#mn-r button:has(strong:text-is("${t}"))`)};
+  await go_('hanon left','Hanon no. 1, left hand');assert.equal(await p.evaluate(()=>mode+dr.d.id),'drillshanon1-l');await go_('scales','Scales');assert.deepEqual(await p.evaluate(()=>[dr.d,dr.k,$('#drl').hidden]),[null,'scales',false]);
+  await go_('bass clef','Bass clef');assert.deepEqual(await p.evaluate(()=>[mode,cfg.koi]),['koi',2]);await go_('delay','Check my timing');assert(await p.evaluate(()=>dlg.open&&document.activeElement.id==='tm-go'));await p.click('#set-x');
+  await p.click('#mb');await p.fill('#mn-q','zzz');assert.match(await p.textContent('#mn-r'),/Nothing found/);await p.click('#mn-x');
+  await p.setViewportSize({width:390,height:844});await p.click('#mb');assert(await p.evaluate(()=>mdl.scrollWidth<=mdl.clientWidth))},
  async 'the panel matches a KeyLab 88: keys, pads, knobs, faders'(p){
   const n=()=>p.evaluate(()=>[$('#keys').children.length,$('#pads').children.length,$('#knobs').children.length,$('#faders').children.length]);
   assert((await n())[0]<88);await p.evaluate(()=>{cfg.cc=Object.fromEntries([73,75,79,72,80,81].map((c,i)=>['1:'+c,'f-'+i]).concat([74,71,76,77].map((c,i)=>['1:'+c,'k-'+Object.keys(P)[i]])));saveCfg()});await p.reload();await p.evaluate(()=>connect());

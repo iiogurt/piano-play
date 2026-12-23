@@ -1,23 +1,24 @@
 "use strict";
-const VERSION='0.12.0';
+const VERSION='0.13.0';
 const $=s=>document.querySelector(s),TAU=Math.PI*2,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=n=>NN[n%12];
 const DARK='#151214',IVORY='#f2ece1',SERIF='Bodoni Moda';
 const M=[
-{id:'tonight',name:'Tonight',sub:'A short session',g:'#141a2b',acc:'#e6cf9a'},
-{id:'koi',name:'Koi Pond',sub:'Read notes',g:'#0e2829',acc:'#dd7452'},
-{id:'garden',name:'Song Garden',sub:'Learn songs',g:'#271a2b',acc:'#dba3aa'},
-{id:'echo',name:'Echo',sub:'Play by ear',g:'#0f1f2b',acc:'#9cc3d9'},
-{id:'pulse',name:'Pulse',sub:'Drum pads',g:'#1e1b1a',acc:'#dcb473'},
-{id:'touch',name:'Touch',sub:'Soft and loud',g:'#1f2830',acc:'#e3b98f'},
-{id:'build',name:'Build a Song',sub:'Part by part',g:'#2a1d18',acc:'#e0a884'},
-{id:'vinyl',name:'Loop Vinyl',sub:'Make loops',g:'#35141a',acc:'#dcb473'},
-{id:'free',name:'Free Play',sub:'Improvise',g:'#1c1730',acc:'#b9a9e8'},
-{id:'score',name:'Sheet Music',sub:'See what you played',g:'#2b211d',acc:'#dba98f'},
-{id:'shelf',name:'Record Shelf',sub:'Your music',g:'#21160f',acc:'#dcb473'},
-{id:'sculpture',name:'Sound Sculpture',sub:'Know your KeyLab',g:'#151a2e',acc:'#aab6ea'},
-{id:'match',name:'Sound Match',sub:'Shape a sound',g:'#22182c',acc:'#d3a6dc'},
-{id:'ableton',name:'Ableton Studio',sub:'Learn Live Lite',g:'#20262a',acc:'#93bcc0'}];
+{id:'tonight',s:'today',name:'Tonight',sub:'A short session',g:'#141a2b',acc:'#e6cf9a'},
+{id:'drills',s:'practise',name:'Drills',sub:'One skill at a time',g:'#1b211d',acc:'#b9c79a'},
+{id:'koi',s:'read',name:'Koi Pond',sub:'Read notes',g:'#0e2829',acc:'#dd7452'},
+{id:'garden',s:'songs',name:'Song Garden',sub:'Learn songs',g:'#271a2b',acc:'#dba3aa'},
+{id:'echo',s:'practise',name:'Echo',sub:'Play by ear',g:'#0f1f2b',acc:'#9cc3d9'},
+{id:'pulse',s:'practise',name:'Pulse',sub:'Drum pads',g:'#1e1b1a',acc:'#dcb473'},
+{id:'touch',s:'practise',name:'Touch',sub:'Soft and loud',g:'#1f2830',acc:'#e3b98f'},
+{id:'build',s:'songs',name:'Build a Song',sub:'Part by part',g:'#2a1d18',acc:'#e0a884'},
+{id:'vinyl',s:'create',name:'Loop Vinyl',sub:'Make loops',g:'#35141a',acc:'#dcb473'},
+{id:'free',s:'create',name:'Free Play',sub:'Improvise',g:'#1c1730',acc:'#b9a9e8'},
+{id:'score',s:'read',name:'Sheet Music',sub:'See what you played',g:'#2b211d',acc:'#dba98f'},
+{id:'shelf',s:'create',name:'Record Shelf',sub:'Your music',g:'#21160f',acc:'#dcb473'},
+{id:'sculpture',s:'sound',name:'Sound Sculpture',sub:'Know your KeyLab',g:'#151a2e',acc:'#aab6ea'},
+{id:'match',s:'sound',name:'Sound Match',sub:'Shape a sound',g:'#22182c',acc:'#d3a6dc'},
+{id:'ableton',s:'sound',name:'Ableton Studio',sub:'Learn Live Lite',g:'#20262a',acc:'#93bcc0'}];
 const PADS=['Kick','Snare','Hat','Open hat','Clap','Rim','Low tom','High tom','Shaker','Cowbell','Crash','Zap'];
 const LC=['#dcb473','#93bcc0','#d1919c','#aebf93','#aea2cf','#ece5d8'],PC=[...LC,...LC];
 let mode='tonight',prev=null,wipe=1,W=0,H=0,T=0,time=0,demo=false,start=innerWidth<700?60:48,whites=15;
@@ -30,7 +31,7 @@ let full=false,oct=60;
 
 
 /* saved settings and progress */
-const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,nights:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},rel:'',backed:0,lag:0,lagS:0,flip:false,wide:0,koi:0,best:0,stat:{},songs:{},real:false,done:[]};
+const cfg={bpm:96,len:32,build:{},echo:{},touch:{},match:0,nights:{},studio:false,out:'',input:'auto',fwd:true,clock:true,chKeys:1,chDrums:10,chL:[2,3,4,5,6,7],pads:{},cc:{},rel:'',backed:0,lag:0,lagS:0,flip:false,wide:0,hands:0,drill:{},koi:0,best:0,stat:{},songs:{},real:false,done:[]};
 try{const o=JSON.parse(localStorage.getItem('piano-play'));if(o&&typeof o==='object')for(const k in cfg)if(typeof o[k]===typeof cfg[k]&&Array.isArray(o[k])===Array.isArray(cfg[k]))cfg[k]=o[k]}catch(e){}
 /* your own record, set aside while a session plays its backing. Nothing may be saved over it meanwhile. */
 /* a step is a sixteenth note. The length of a record also says how it counts: these three have three beats to a bar, the rest four */

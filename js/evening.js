@@ -109,8 +109,8 @@ const ses={on:false,five:false,k:0,left:0,steps:[],own:null,take:null,made:null,
 const least=a=>a.reduce((b,x)=>(cfg.nights.count[x]||0)<(cfg.nights.count[b]||0)?x:b);
 /* what to practise: your weak notes, the ear or hand exercise you have done least, the next part of a song, then free play */
 function sesPlan(){
- const m=ses.five?[1,1,1.5,1.5]:[3,3,4,5],w=weak(),ear=least(['echo','touch','match']),o=[{m:'koi',t:'Notes',why:w.length?`${w.join(', ')} still ${w.length>1?'need':'needs'} a little time`:'a few notes to warm up'}];
- o.push({m:ear,...{echo:{t:'Ear',why:'play back what you hear'},touch:{t:'Touch',why:'soft and loud on purpose'},match:{t:'Sound',why:'find a hidden sound with the knobs'}}[ear]});
+ const m=ses.five?[1,1,1.5,1.5]:[3,3,4,5],w=weak(),ear=least(['drills','echo','touch','match']),dn=drNext(),o=[{m:'koi',t:'Notes',why:w.length?`${w.join(', ')} still ${w.length>1?'need':'needs'} a little time`:'a few notes to warm up'}];
+ o.push({m:ear,d:dn.id,...{drills:{t:'Fingers',why:`a drill called ${dn.t}`},echo:{t:'Ear',why:'play back what you hear'},touch:{t:'Touch',why:'soft and loud on purpose'},match:{t:'Sound',why:'find a hidden sound with the knobs'}}[ear]});
  const b=BUILD.findIndex(x=>(cfg.build[x.t]||0)<3),two=BUILD.findIndex(x=>cfg.build[x.t]===3);
  if(!cfg.nights.count.pulse)o.push({m:'pulse',t:'Rhythm',why:'your first beat on the pads'});
  else if(two>=0&&(b<0||cfg.nights.n%2))o.push({m:'build',s:two,p:4,t:'Both hands',why:`${BUILD[two].t} with both hands`});
@@ -125,7 +125,7 @@ function sesSay(){
 function sesCtl(b,sel){return ses.on?b('sesback','Back to the session','main')+b('sesend','End it here'):ses.done?(ses.made?b('seshear','Hear tonight’s record','main'):'')+b('sesagain','Plan another'):b('sesgo','Begin','main')+sel('slen','Length',['Fifteen minutes','Five minutes'],ses.five?1:0)}
 function sesStart(){if(!ses.steps.length)sesPlan();Object.assign(ses,{on:true,k:0,own:{layers:backing(ses.q),bpm:ses.q.b,len:64},take:null,made:null,done:false});sesGo()}
 function sesGo(){const s=step_();ses.left=s.min*60;ses.sec=-1;if(s.m==='build'){bs.s=s.s;bs.want=s.p}if(s.m==='garden'){gd.s=s.s;gd.i=gd.b=0;gd.fl=[]}
- if(mode===s.m){sesBar();return}setMode(s.m);if(s.m==='free'){go(true);say('This is tonight’s backing. Play over it with the glowing keys, as little or as much as you like. The app listens, and keeps your best pass.')}}
+ if(mode===s.m){if(s.m==='drills')drOpen(s.d);sesBar();return}setMode(s.m);if(s.m==='drills')drOpen(s.d);if(s.m==='free'){go(true);say('This is tonight’s backing. Play over it with the glowing keys, as little or as much as you like. The app listens, and keeps your best pass.')}}
 function sesNext(){if(!ses.on)return;cfg.nights.count[step_().m]=(cfg.nights.count[step_().m]||0)+1;saveCfg();if(ses.k===3)return sesFinish();ses.k++;sesGo()}
 /* swap the backing in and your own record out, or back again */
 function sesHold(on){
