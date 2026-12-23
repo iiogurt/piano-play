@@ -98,9 +98,11 @@ const T={
   await p.waitForFunction(()=>bs.st==='pressed',null,{timeout:25000});assert.match(await p.textContent('#line'),/beat is on your record/);assert.equal(await p.evaluate(()=>cfg.bpm),96);
   await p.click('#bnext');assert(await learn());await p.click('#bskip');await p.click('#bnext');assert(await learn());await p.click('#bskip');await p.click('#bnext');assert(await learn());
   await p.evaluate(()=>setBpm(180));await p.click('#bplay');
-  await p.evaluate(()=>{onBeat(part().g,g=>{noteOn(g.ev[0].n);setTimeout(()=>noteOff(g.ev[0].n),120)})});
+  await p.evaluate(()=>{window.real=[];onBeat(part().g,g=>{real.push(Math.round((heard()-tr.t0)/SD));noteOn(g.ev[0].n);setTimeout(()=>noteOff(g.ev[0].n),120)})});
   await p.waitForFunction(()=>bs.st==='done',null,{timeout:25000});
-  const m=await p.evaluate(()=>({n:bs.rings.map(r=>r.name),s:bs.rings[3].ev.map(e=>e.s),want:part().g.map(g=>g.s)}));assert.deepEqual(m.n,['Beat','Bass','Chords','Melody']);assert.deepEqual(m.s,m.want);
+  const m=await p.evaluate(()=>({n:bs.rings.map(r=>r.name),s:bs.rings[3].ev.map(e=>e.s),real,want:part().g.map(g=>g.s)}));assert.deepEqual(m.n,['Beat','Bass','Chords','Melody']);
+  // each note is kept where it was really played, which a stalling machine can put a step behind the page
+  assert.deepEqual(m.s,m.real);assert(m.want.length===m.real.length&&m.want.every((w,i)=>Math.abs(w-m.real[i])<=1),'played '+m.real);
   await p.click('#bshelf');assert.equal(await p.evaluate(()=>mode+shelf.length+picked().name),'shelf1Ode to Joy')},
  async 'shelf: play, rename, open, remove, survives reload'(p){
   await p.click('nav [data-m=vinyl]');await p.click('#keepit');await p.evaluate(()=>{const r=copy(shelf[0]);r.id-=5000;r.bpm=120;r.name='Second';shelf.push(r);saveShelf()});
@@ -281,7 +283,8 @@ const T={
   await p.evaluate(()=>{cfg.flip=true;cfg.studio=true;ports();fk.iac.log.length=0;fk.tx(0xB0,64,0)});assert.deepEqual(await p.evaluate(()=>[sus,fk.iac.log[0].d]),[true,[0xB0,64,127]]);await p.evaluate(()=>fk.tx(0xB0,64,127));assert.equal(await p.evaluate(()=>sus),false)},
  async 'every knob shapes the sound, and letting go never makes it louder'(p){
   const r=await p.evaluate(async()=>{const S=44100,out={},keep=[ac,bus,lfo,vol_,drv];
-   const run=async(o,off)=>{Object.assign(P,PDEF,o);ac=new OfflineAudioContext(1,S*2,S);bus=ac.createGain();lfo=ac.createGain();drv=ac.createWaveShaper();vol_=ac.createGain();tone=ac.createBiquadFilter();rev=ac.createGain();del=ac.createGain();bus.connect(drv);drv.connect(vol_);vol_.connect(ac.destination);params();synth(48,.8,0,'piano',off);const d=(await ac.startRendering()).getChannelData(0);return(a,b)=>{let m=0;for(let i=a*S|0;i<b*S;i++)m+=d[i]*d[i];return Math.sqrt(m/(b-a)/S)}};
+   const run=async(o,off)=>{Object.assign(P,PDEF,o);ac=new OfflineAudioContext(1,S*2,S);bus=ac.createGain();lfo=ac.createGain();drv=ac.createWaveShaper();vol_=ac.createGain();tone=ac.createBiquadFilter();rev=ac.createGain();del=ac.createGain();bus.connect(drv);drv.connect(vol_);vol_.connect(ac.destination);params();const v=synth(48,.8,0,'piano');ac.suspend(off).then(()=>{v.stop();ac.resume()});   // let go in the moment, as a hand does
+    const d=(await ac.startRendering()).getChannelData(0);return(a,b)=>{let m=0;for(let i=a*S|0;i<b*S;i++)m+=d[i]*d[i];return Math.sqrt(m/(b-a)/S)}};
    const base=await run({},1);out.release=[base(.9,.99),base(1.01,1.06),base(1.6,1.9)];out.long=(await run({release:.9},1))(1.6,1.9);out.attack=[(await run({attack:.8},1.5))(0,.1),base(0,.1)];out.decay=[(await run({decay:1},1.5))(1,1.4),(await run({decay:0},1.5))(1,1.4)];
    out.sub=[(await run({sub:1},1))(.1,.5),base(.1,.5)];out.drive=[(await run({drive:1},1))(.1,.5),base(.1,.5)];FV[8]=0;out.mute=(await run({},1))(0,1);return out});
   assert(r.release[1]<=r.release[0]*1.05,'bump '+r.release);assert(r.long>r.release[2]*20);assert(r.attack[0]<r.attack[1]*.5);assert(r.decay[0]>r.decay[1]*3);assert(r.sub[0]>r.sub[1]*1.1);assert(Math.abs(r.drive[0]/r.drive[1]-1)>.1,'drive '+r.drive);assert.equal(r.mute,0)},
