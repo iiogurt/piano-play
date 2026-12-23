@@ -98,9 +98,11 @@ const T={
   await p.waitForFunction(()=>bs.st==='pressed',null,{timeout:25000});assert.match(await p.textContent('#line'),/beat is on your record/);assert.equal(await p.evaluate(()=>cfg.bpm),96);
   await p.click('#bnext');assert(await learn());await p.click('#bskip');await p.click('#bnext');assert(await learn());await p.click('#bskip');await p.click('#bnext');assert(await learn());
   await p.evaluate(()=>setBpm(180));await p.click('#bplay');
-  await p.evaluate(()=>{onBeat(part().g,g=>{noteOn(g.ev[0].n);setTimeout(()=>noteOff(g.ev[0].n),120)})});
+  await p.evaluate(()=>{window.real=[];onBeat(part().g,g=>{real.push(Math.round((heard()-tr.t0)/SD));noteOn(g.ev[0].n);setTimeout(()=>noteOff(g.ev[0].n),120)})});
   await p.waitForFunction(()=>bs.st==='done',null,{timeout:25000});
-  const m=await p.evaluate(()=>({n:bs.rings.map(r=>r.name),s:bs.rings[3].ev.map(e=>e.s),want:part().g.map(g=>g.s)}));assert.deepEqual(m.n,['Beat','Bass','Chords','Melody']);assert.deepEqual(m.s,m.want);
+  const m=await p.evaluate(()=>({n:bs.rings.map(r=>r.name),s:bs.rings[3].ev.map(e=>e.s),real,want:part().g.map(g=>g.s)}));assert.deepEqual(m.n,['Beat','Bass','Chords','Melody']);
+  // each note is kept where it was really played, which a stalling machine can put a step behind the page
+  assert.deepEqual(m.s,m.real);assert(m.want.length===m.real.length&&m.want.every((w,i)=>Math.abs(w-m.real[i])<=1),'played '+m.real);
   await p.click('#bshelf');assert.equal(await p.evaluate(()=>mode+shelf.length+picked().name),'shelf1Ode to Joy')},
  async 'shelf: play, rename, open, remove, survives reload'(p){
   await p.click('nav [data-m=vinyl]');await p.click('#keepit');await p.evaluate(()=>{const r=copy(shelf[0]);r.id-=5000;r.bpm=120;r.name='Second';shelf.push(r);saveShelf()});
