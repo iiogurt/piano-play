@@ -4,6 +4,22 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-23
+
+### Added
+
+- Hands on the keyboard: they show where to place each hand and which finger plays next, in Drills, Song Garden, Build a Song, Sheet Music, Koi Pond and Echo. In reading and ear exercises they show the place, but not the answer
+- Finger numbers beside the falling lights. Choose hands, numbers only or neither, above the keys or in Set up
+- Drills: 88 short exercises in nine skills and five levels, each with fingering, a tip and three steps: slowly, in time, at full speed
+- Tonight can include a drill
+- A menu with sections, your progress, and a search over scenes, drills, songs, records and settings. Press / to open it
+
+### Changed
+
+- The header shows only the scenes of the section you are in
+- Set up has a list of its sections at the top
+- Build a Song says which hand plays each part
+
 ## [0.12.0] - 2026-12-23
 
 ### Added
@@ -157,7 +173,8 @@ The first working app. Tested with a simulated controller, not yet with a real K
 
 - Playable mockups of the six scenes, with an on-screen keyboard, pads, knobs, faders and built-in sounds
 
-[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/iiogurt/piano-play/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/iiogurt/piano-play/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/iiogurt/piano-play/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/iiogurt/piano-play/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/iiogurt/piano-play/compare/v0.9.0...v0.10.0

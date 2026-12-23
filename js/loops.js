@@ -4,7 +4,7 @@
 if(!LENS.includes(cfg.len))cfg.len=32;
 let bpm=cfg.bpm,LEN=cfg.len,SD=60/bpm/4,LOOP=SD*LEN;const tr={on:false,t0:0,step:0};
 function setTempo(b){b=clamp(b,50,180);const p=(now()-tr.t0)/SD;bpm=b;SD=60/b/4;LOOP=SD*LEN;if(tr.on)tr.t0=now()-p*SD}
-function setBpm(b){setTempo(b);if(mode!=='build'&&mode!=='shelf'){cfg.bpm=bpm;saveCfg()}else if(mode==='build'&&song().file){own().at=bpm;saveMine()}}
+function setBpm(b){setTempo(b);if(!['build','shelf','drills'].includes(mode)){cfg.bpm=bpm;saveCfg()}else if(mode==='build'&&song().file){own().at=bpm;saveMine()}}
 function setLen(n){LEN=n;LOOP=SD*n}
 const tile=(ev,from,to)=>Array.from({length:Math.max(1,to/from)},(_,k)=>ev.map(e=>({...e,s:e.s+k*from}))).flat();
 const E=(s,n,d=2.5,x={})=>({s,n,d,inst:'piano',...x}),D=(s,n)=>({s,n,drum:true,d:.3}),two=a=>a.concat(a.map(e=>({...e,s:e.s+16})));
@@ -35,7 +35,7 @@ function addLayer(ev,name,from=LEN){
  if(layers.length>=6){toast('The record is full. Undo a layer first.');return false}
  layers.push({name:name||(ev.every(e=>e.drum)?'Drums ':'Loop ')+(layers.length+1),v:.8,ev});save();faders();ctl();return true}
 function fire(s,t,step){
- if(mode==='build')return bsFire(s,t,step);
+ if(mode==='build')return bsFire(s,t,step);if(mode==='drills')return drFire(s,t,step);
  if(mode==='shelf'){picked()?.layers.forEach((l,i)=>l.ev.forEach(e=>e.s===s&&playEv(e,t,l.v,cfg.chL[i])));return}
  if(mode==='ableton'){
   if(s%16===0){let c=false;trk.forEach(k=>{if(k.q!=null){k.play=k.q;k.q=null;c=true}});if(c)setTimeout(()=>{if(mode==='ableton')live()},Math.max(0,(t-now())*1000))}

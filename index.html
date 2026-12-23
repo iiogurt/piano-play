@@ -11,13 +11,14 @@
 </head>
 <body>
 <div id="app">
-<header><nav aria-label="Scenes"></nav><button id="setb">Set up</button></header>
+<header><button id="mb" aria-haspopup="dialog"><i aria-hidden="true"></i><span>Menu<small id="mb-s"></small></span></button><nav></nav><button id="setb">Set up</button></header>
 <div><div id="ses" hidden></div></div>
 <main>
 <canvas id="cv" aria-hidden="true"></canvas>
 <div id="top"><div><h1></h1><p id="line" aria-live="polite"></p></div><div id="ctl"></div></div>
 <div id="live" hidden></div>
 <div id="shelf" hidden></div>
+<div id="drl" hidden></div>
 <div id="toast" role="status"></div>
 </main>
 <section id="dock" aria-label="Virtual KeyLab">
@@ -26,12 +27,20 @@
 <div id="acts">
 <select id="inst" aria-label="Keyboard sound"><option value="piano">Piano</option><option value="bass">Bass</option><option value="pluck">Pluck</option><option value="pad">Soft pad</option></select>
 <button class="act" id="od" aria-label="Octave down">−</button><button class="act" id="ou" aria-label="Octave up">+</button><button class="act" id="all" hidden></button>
+<select id="hsel" aria-label="Hands on the keyboard"><option value="0">Show hands</option><option value="1">Finger numbers</option><option value="2">No hands</option></select>
 </div></div>
-<div id="keys"></div>
+<div id="kb"><div id="keys"></div><canvas id="hv" aria-hidden="true"></canvas></div>
 </section>
 </div>
+<dialog id="menu" aria-labelledby="mn-h">
+<div class="top"><h2 id="mn-h">Menu</h2><input type="search" id="mn-q" placeholder="Search scenes, drills, songs, settings" aria-label="Search everything"><button id="mn-x">Close</button></div>
+<p id="mn-n" class="sr" role="status"></p>
+<div id="mn-r" hidden></div>
+<div id="mn-g"></div>
+</dialog>
 <dialog id="set" aria-labelledby="set-h">
 <h2 id="set-h">Set up</h2>
+<div id="set-j"></div>
 <h3>Your controller</h3>
 <p id="mstat" role="status">Not connected. You can use the on-screen keyboard without it.</p>
 <div class="row"><button id="conn">Connect KeyLab</button><label>Listen to <select id="min"></select></label></div>
@@ -53,6 +62,9 @@
 <details><summary>One-time setup on your Mac</summary><ol><li>Open Audio MIDI Setup (press Command and Space, then type its name).</li><li>In the Window menu choose Show MIDI Studio, then double-click IAC Driver.</li><li>Tick Device is online and close the window.</li><li>Come back here, press Connect KeyLab, then choose the IAC Driver under Send to.</li></ol></details>
 <details><summary>Play through Analog Lab, Pigments or Pure SUB</summary><ol><li>Open the instrument as its own app.</li><li>Open its Audio MIDI Settings and tick only IAC Driver under MIDI devices. Leave the KeyLab unticked.</li><li>Press Send a test note above.</li></ol><p>One open instrument receives every channel, so loop layers will share its sound. For a different sound on each layer, use Ableton.</p></details>
 <details><summary>Play through Ableton Live</summary><ol><li>In Live's Settings, open Link, Tempo &amp; MIDI.</li><li>For the IAC Driver input turn on Track, and Sync if Live should follow this app's tempo. For the KeyLab input turn Track off.</li><li>Make a MIDI track and drag an Arturia plugin onto it.</li><li>Set MIDI From to IAC Driver and pick a channel: 1 for your playing, 10 for drums, 2 to 7 for the loop layers.</li><li>Set Monitor to In, so the track always sounds.</li></ol><p>Live Lite has 8 tracks, which is enough for your playing, drums and six layers.</p></details>
+<h3>Hands</h3>
+<p>Shows where to place each hand and which finger plays next. Fingers are numbered from the thumb: 1 is the thumb, 5 the little finger.</p>
+<div class="row"><label>On the keyboard <select id="hset"><option value="0">Show hands</option><option value="1">Finger numbers only</option><option value="2">Neither</option></select></label></div>
 <h3>Timing</h3>
 <p id="tm-sum"></p>
 <div class="row"><button id="tm-go">Check my timing</button></div>
@@ -100,6 +112,9 @@
 <script src="js/files.js"></script>
 <script src="js/train.js"></script>
 <script src="js/evening.js"></script>
+<script src="js/drills.js"></script>
+<script src="js/hands.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/app.js"></script>
 <script src="js/care.js"></script>
 <script src="js/timing.js"></script>

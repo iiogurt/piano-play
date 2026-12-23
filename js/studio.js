@@ -72,7 +72,7 @@ function bsLoad(from){if(tr.on)go(false);from??=bs.want;bs.want=undefined;const 
 const low=()=>PN[bs.p].toLowerCase();
 function bsSay(){
  if(song().file)return fsSay();
- const what=['Play the pads where the lights land.','Play the low notes, one at a time.','Play all three keys of each chord.','Now the tune itself.','Blue lights are for your left hand, warm ones for your right. Lights on one line go together.'][bs.p];
+ const what=['Play the pads where the lights land.','Play the low notes with your left hand.','Play all three keys of each chord with your right hand.','Now the tune itself, with your right hand.','Blue lights are for your left hand, warm ones for your right. Lights on one line go together.'][bs.p];
  say(bs.st==='learn'?`${bs.p||!song().about?'':song().about+' '}${song().t}, ${bs.p===4?'with both hands':`part ${bs.p+1} of 4: the ${low()}`}. ${what} Each light waits for you${bs.p&&bs.p<4?', in any octave':''}.`
  :bs.st==='play'?(bs.p<3?`Now in time. Play each light as it reaches the line. Seven in ten presses the ${low()} onto your record.`:bs.p===4?'Both hands in time, with the drums and chords behind you. Seven notes in ten puts it on your record.':'Your band is playing. Play the melody over it, your own way. This take goes on the record.')
  :bs.st==='pressed'?`The ${low()} is on your record. Listen to it, then go on when you are ready.`
@@ -139,7 +139,7 @@ function dBuild(dt){
    const x=e.drum?padXs[e.n]:keyX(onScreen(e.n)),r=on||play?14:12,col=e.drum?PC[e.n]:e.hand==='l'?'#93bcc0':'#e0a884';
    if(on)glow(x,y,56+sway(1.6)*5,IVORY,.34);c.globalAlpha=fade*(on||play?1:.7);
    if(e.d>4){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x,y-r);c.lineTo(x,Math.max(T,y-(e.d-1)*pps));c.stroke()}
-   circ(x,y,r,on?IVORY:col);if(on&&e.drum)txt(PADS[e.n],x,y-r-15,15,IVORY);if(on&&e.hand)ring(x,y,r+4,col,3);if(!e.drum)txt(nm(e.n),x,y+1,16,'#2a1d18','center',SERIF);c.globalAlpha=1}}
+   circ(x,y,r,on?IVORY:col);if(on&&e.drum)txt(PADS[e.n],x,y-r-15,15,IVORY);if(on&&e.hand)ring(x,y,r+4,col,3);if(!e.drum){txt(nm(e.n),x,y+1,16,'#2a1d18','center',SERIF);const k=e.hand||(bs.p===1?'l':'r');fnum(x,y,fingerAt(buildHands(),k,g.s,e.n),on)}c.globalAlpha=1}}
  bs.fl=Math.max(0,bs.fl-dt*1.1);const mx=W>700?W*.6:W*.36;
  if(play&&pos<0)txt(String(Math.min(barOf(LEN)/4,Math.ceil(-pos/4))),mx,T+rh*.42,64,IVORY,'center',SERIF);
  else if(bs.fl>0&&bs.fb){c.globalAlpha=Math.min(1,bs.fl*2);txt(bs.fb,W>700?mx:cx,W>700?T+rh*.3:cy-R-20,W>700?26:20,IVORY,'center',SERIF);c.globalAlpha=1}

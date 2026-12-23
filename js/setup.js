@@ -33,6 +33,10 @@ $('#t-pads').onclick=()=>startTeach('pads');$('#t-ctl').onclick=()=>startTeach('
 $('#t-skip').onclick=()=>{if(teach){teach.i++;teachAsk()}};
 $('#t-reset').onclick=()=>{cfg.pads={};cfg.cc={};cfg.rel='';cfg.flip=false;teach=null;saveCfg();teachSay('Forgotten. Pads, knobs and faders are back to the factory layout.')};
 addEventListener('pagehide',()=>{if(tr.on&&clocking())send([0xFC]);panic()});
+/* a jump list, made from the headings, so new sections appear in it by themselves */
+$('#set-j').innerHTML=[...dlg.querySelectorAll('h3')].map((h,i)=>{h.id='sh-'+i;return`<button class="soft" data-h="${i}">${h.textContent}</button>`}).join('');
+$('#set-j').onclick=e=>{const b=e.target.closest('button');if(b)$('#sh-'+b.dataset.h).scrollIntoView({behavior:rm?'auto':'smooth'})};
+$('#hset').value=cfg.hands;$('#hset').onchange=e=>setHands(+e.target.value);
 $('#ver').textContent='Version '+VERSION;
 setupLists();
 // reconnect by itself if you already allowed MIDI

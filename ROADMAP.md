@@ -9,6 +9,8 @@ What is planned, in order. Versions may change as the app gets used. Finished wo
 
 ## Later
 
+- [ ] Try the suggested fingering of all songs at a real piano, and correct what feels wrong
+- [ ] A path through the drills, songs and reading, week by week
 - [ ] Songs with a steady beat, in Song Garden
 - [ ] More drum patterns in Pulse
 - [ ] Triplets and swing in imported songs
