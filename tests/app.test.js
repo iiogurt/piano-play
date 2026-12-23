@@ -43,8 +43,8 @@ const T={
   await p.waitForTimeout(1500);assert(await p.evaluate(()=>fk.iac.log.length)>40)},
  async 'teaches pads, knobs and faders and remembers them'(p){
   await p.evaluate(()=>connect());
-  const r=await p.evaluate(()=>{startTeach('pads');for(let i=0;i<12;i++){fk.tx(0x91,40+i,99);fk.tx(0x81,40+i,0)}startTeach('ctl');for(let i=0;i<10;i++){fk.tx(0xB0,80+i,50);fk.tx(0xB0,80+i,60)}
-   fk.tx(0x91,43,99);const pd=hist.at(-1);fk.tx(0xB0,80,127);fk.tx(0xB0,84,0);fk.tx(0x90,43,99);const key=hist.at(-1);fk.tx(0x80,43,0);return{pd,key,tone:P.tone,v:layers[0].v,teach}});
+  const r=await p.evaluate(()=>{startTeach('pads');for(let i=0;i<12;i++){fk.tx(0x91,40+i,99);fk.tx(0x81,40+i,0)}startTeach('ctl');for(let i=0;i<18;i++){fk.tx(0xB0,80+i,50);fk.tx(0xB0,80+i,60)}
+   fk.tx(0x91,43,99);const pd=hist.at(-1);fk.tx(0xB0,80,127);fk.tx(0xB0,89,0);fk.tx(0x90,43,99);const key=hist.at(-1);fk.tx(0x80,43,0);return{pd,key,tone:P.tone,v:layers[0].v,teach}});
   assert.equal(r.pd.n,3);assert(r.pd.drum);assert(!r.key.drum);assert.equal(r.tone,1);assert.equal(r.v,0);assert.equal(r.teach,null);
   await p.reload();assert.equal(await p.evaluate(()=>cfg.pads['2:43']),3)},
  async 'exports a valid MIDI file'(p){
@@ -266,11 +266,30 @@ const T={
   await tx([0xB0,73,10],[0xB0,73,40],[0xB0,73,70]);await p.waitForFunction(()=>/pedal/.test(document.querySelector('#ck-ask').textContent));await tx([0xB0,64,127],[0xB0,64,0]);
   assert.match(await ask(),/ready/);const rep=await p.inputValue('#ck-rep');assert.match(rep,/Keys: A0 to C8, channel 1\nStrength: soft 20, loud 110\nPads: factory.*\nKnobs: factory layout, channel 1\nFaders: factory/);
   assert.deepEqual(await p.evaluate(()=>[cfg.pads,cfg.cc,cfg.rel,JSON.stringify(cfg.stat)===miss]),[{},{},'',true]);await p.click('#ck-x');await p.evaluate(()=>{fk.tx(0x90,60,99)});assert(await p.evaluate(()=>60 in held&&!fk.a.inputs.get('KeyLab 88 mk3 DAW').onmidimessage))},
+ async 'the panel matches a KeyLab 88: keys, pads, knobs, faders'(p){
+  const n=()=>p.evaluate(()=>[$('#keys').children.length,$('#pads').children.length,$('#knobs').children.length,$('#faders').children.length]);
+  assert((await n())[0]<88);await p.evaluate(()=>{cfg.cc=Object.fromEntries([73,75,79,72,80,81].map((c,i)=>['1:'+c,'f-'+i]).concat([74,71,76,77].map((c,i)=>['1:'+c,'k-'+Object.keys(P)[i]])));saveCfg()});await p.reload();await p.evaluate(()=>connect());
+  assert.deepEqual(await n(),[88,12,9,9]);assert.deepEqual(await p.evaluate(()=>[cfg.cc,21 in kEl,108 in kEl]),[{},true,true]);
+  // all eighteen factory controls move the one in the same place
+  const r=await p.evaluate(()=>{const K=[74,71,76,77,93,18,19,16,17],F=[73,75,79,72,80,81,82,83,85];K.forEach((c,i)=>fk.tx(0xB0,c,20+i*10));F.forEach((c,i)=>fk.tx(0xB0,c,100-i*10));return[Object.values(P).map(v=>Math.round(v*127)),FV.map(v=>Math.round(v*127))]});
+  assert.deepEqual(r,[[20,30,40,50,60,70,80,90,100],[100,90,80,70,60,50,40,30,20]]);
+  // pads stand as on the KeyLab: the first at the lower left, four to a row
+  const b=await p.evaluate(()=>[0,3,4,11].map(i=>{const r=$('#pads').children[i].getBoundingClientRect();return[r.left,r.top]}));assert(b[0][1]>b[2][1]&&b[2][1]>b[3][1]&&b[0][0]===b[2][0]&&b[1][0]===b[3][0]&&b[1][0]>b[0][0]);
+  await p.click('#all');assert((await n())[0]<60);await p.click('#all');assert.equal((await n())[0],88);await p.keyboard.press('a');assert.equal(await p.evaluate(()=>hist.at(-1).n),60);
+  await p.setViewportSize({width:800,height:800});await p.waitForFunction(()=>$('#keys').children.length<60);assert(await p.evaluate(()=>60 in kEl&&$('#all').hidden));
+  // a pedal that arrives reversed is turned round, for the app and for the studio
+  await p.evaluate(()=>{cfg.flip=true;cfg.studio=true;ports();fk.iac.log.length=0;fk.tx(0xB0,64,0)});assert.deepEqual(await p.evaluate(()=>[sus,fk.iac.log[0].d]),[true,[0xB0,64,127]]);await p.evaluate(()=>fk.tx(0xB0,64,127));assert.equal(await p.evaluate(()=>sus),false)},
+ async 'every knob shapes the sound, and letting go never makes it louder'(p){
+  const r=await p.evaluate(async()=>{const S=44100,out={},keep=[ac,bus,lfo,vol_,drv];
+   const run=async(o,off)=>{Object.assign(P,PDEF,o);ac=new OfflineAudioContext(1,S*2,S);bus=ac.createGain();lfo=ac.createGain();drv=ac.createWaveShaper();vol_=ac.createGain();tone=ac.createBiquadFilter();rev=ac.createGain();del=ac.createGain();bus.connect(drv);drv.connect(vol_);vol_.connect(ac.destination);params();synth(48,.8,0,'piano',off);const d=(await ac.startRendering()).getChannelData(0);return(a,b)=>{let m=0;for(let i=a*S|0;i<b*S;i++)m+=d[i]*d[i];return Math.sqrt(m/(b-a)/S)}};
+   const base=await run({},1);out.release=[base(.9,.99),base(1.01,1.06),base(1.6,1.9)];out.long=(await run({release:.9},1))(1.6,1.9);out.attack=[(await run({attack:.8},1.5))(0,.1),base(0,.1)];out.decay=[(await run({decay:1},1.5))(1,1.4),(await run({decay:0},1.5))(1,1.4)];
+   out.sub=[(await run({sub:1},1))(.1,.5),base(.1,.5)];out.drive=[(await run({drive:1},1))(.1,.5),base(.1,.5)];FV[8]=0;out.mute=(await run({},1))(0,1);return out});
+  assert(r.release[1]<=r.release[0]*1.05,'bump '+r.release);assert(r.long>r.release[2]*20);assert(r.attack[0]<r.attack[1]*.5);assert(r.decay[0]>r.decay[1]*3);assert(r.sub[0]>r.sub[1]*1.1);assert(Math.abs(r.drive[0]/r.drive[1]-1)>.1,'drive '+r.drive);assert.equal(r.mute,0)},
  async 'keylab check: other layouts, wrong port, clashes'(p){
   await p.evaluate(()=>{const d=fk.a.inputs.get('KeyLab 88 mk3 DAW');window.dx=(...m)=>d.onmidimessage({data:new Uint8Array(m)})});await p.click('#setb');await p.click('#ck-go');await p.click('#ck-main');
   await p.evaluate(()=>{dx(0x90,21,70);dx(0x90,108,70);dx(0x90,60,70);dx(0x90,60,75);dx(0x90,50,70)});assert.match(await p.textContent('#ck-note'),/just like a piano key/);
   await p.evaluate(()=>{for(const n of[60,61,62])dx(0x91,n,90);for(let i=0;i<12;i++)dx(0x91,60+i,90)});assert.match(await p.textContent('#ck-ask'),/first knob/);
-  for(let i=0;i<5;i++){await p.evaluate(i=>{for(let k=0;k<10;k++)dx(0xB0,20+Math.max(0,i-1),k%4?65:66)},i);await p.waitForTimeout(560)}assert.match(await p.textContent('#ck-ask'),/first fader/);
+  for(let i=0;i<10;i++){await p.evaluate(i=>{for(let k=0;k<10;k++)dx(0xB0,20+Math.max(0,i-1),k%4?65:66)},i);await p.waitForTimeout(560)}assert.match(await p.textContent('#ck-ask'),/first fader/);
   await p.click('#ck-skip');await p.click('#ck-skip');const rep=await p.inputValue('#ck-rep');assert.match(rep,/DAW \(switched/);assert.match(rep,/sending steps \(main\)/);assert.match(await p.textContent('#ck-note'),/nearly the same/);
   assert.deepEqual(await p.evaluate(()=>[cfg.input,Object.keys(cfg.pads).length,cfg.pads['2:60'],cfg.rel,cfg.cc['1:20'],cfg.cc['1:23'],cfg.cc['1:73']]),['KeyLab 88 mk3 DAW',12,0,'main','k-tone','k-wobble','f-0'])},
  async 'backup: round trip, undo, add records, refuses bad files'(p){

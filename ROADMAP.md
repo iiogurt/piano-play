@@ -4,7 +4,7 @@ What is planned, in order. Versions may change as the app gets used. Finished wo
 
 ## Next: The real gear
 
-- [ ] Run the KeyLab check on a real KeyLab 88 mk3, and fix what it finds
+- [ ] Run the KeyLab check again with all nine knobs and faders
 - [ ] Confirm Studio sound with Analog Lab, Pigments and Ableton Live Lite
 
 ## Later

@@ -96,7 +96,7 @@ const MR=[['tone'],['space'],['wobble'],['echo'],['tone','space'],['tone','wobbl
 const MW={tone:['brighter','darker','Tone. On a synth like Pigments, this is the filter cutoff.'],space:['more room','less room','Space, better known as reverb.'],echo:['more echo','less echo','Echo. Studios call it delay.'],wobble:['more wobble','steadier','Wobble: an LFO bending the pitch, also called vibrato.']};
 const mt={r:0,k:[],T:{},st:'play',ear:false,near:0,next:0,old:null,play:'',till:0,v:[],amt:0},cap=s=>s[0].toUpperCase()+s.slice(1),both=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const target=()=>({...P,...mt.T}),off=k=>mt.T[k]-P[k];
-function mtReady(){mt.old={...P};Object.assign(P,{tone:.7,space:.3,echo:.1,wobble:.05});for(const k in P)knobUi(k);params();mt.r=clamp(cfg.match,0,MR.length-1);mtNew()}
+function mtReady(){mt.old={...P};Object.assign(P,PDEF);for(const k in P)knobUi(k);params();mt.r=clamp(cfg.match,0,MR.length-1);mtNew()}
 function mtLeave(){mtHush();mt.st='play';if(mt.old){Object.assign(P,mt.old);mt.old=null}for(const k in P)knobUi(k);params()}
 function knobUi(k){const i=$('#k-'+k);i.value=P[k]*100;i.parentNode.querySelector('i').style.setProperty('--v',P[k])}
 function mtNew(play){mt.k=MR[mt.r];mt.T={};mt.k.forEach(k=>{let v;do v=.08+Math.random()*.87;while(Math.abs(v-P[k])<.3);mt.T[k]=v});mt.st='play';mt.near=0;mtSay();ctl();hint();if(play)mtHear(true)}

@@ -3,7 +3,7 @@
 const chk=$('#chk'),CKS=['low','high','soft','loud','pads','knobs','faders','pedal'];
 const ck={on:false,i:-1,r:{},cc:{},q:null,learn:null,tm:0,other:{}};
 const USER='On the KeyLab, press Prog and choose a User program.';
-$('#ck-map').innerHTML=`<div class="c"><div class="p">${'<i></i>'.repeat(12)}</div><div class="k">${'<i></i>'.repeat(4)}</div><div class="f">${'<i></i>'.repeat(6)}</div></div><div class="y">${Array.from({length:88},(_,i)=>`<i class="${nm(i+21).length>1?'b':''}"></i>`).join('')}</div>`;
+$('#ck-map').innerHTML=`<div class="c"><div class="p">${'<i></i>'.repeat(12)}</div><div class="m"><div class="k">${'<i></i>'.repeat(9)}</div><div class="f">${'<i></i>'.repeat(9)}</div></div></div><div class="y">${(()=>{let w=0;return Array.from({length:88},(_,i)=>nm(i+21).length>1?`<i class="b" style="left:${(w-.32)/52*100}%"></i>`:(w++,'<i></i>')).join('')})()}</div>`;
 const ckEl={p:[...$('#ck-map .p').children],k:[...$('#ck-map .k').children],f:[...$('#ck-map .f').children],y:[...$('#ck-map .y').children]},padCell=i=>ckEl.p[[8,9,10,11,4,5,6,7,0,1,2,3][i]];   // sound 1 is the lower left pad
 const flash=el=>{if(!el)return;el.classList.add('hot');setTimeout(()=>el.classList.remove('hot'),180)};
 const ckNote=(s='')=>{$('#ck-note').textContent=s},ckAsk=s=>{$('#ck-ask').textContent=s};
@@ -16,7 +16,7 @@ function ckListen(){if(!midi)return;for(const p of midi.inputs.values())if(!isLo
 function ckWant(){Object.values(ckEl).flat().forEach(x=>x.classList.remove('want'));const s=CKS[ck.i],L=ck.learn;
  if(L){const id=L.items[L.i];(L.kind==='pads'?padCell(id):id[0]==='k'?ckEl.k[Object.keys(P).indexOf(id.slice(2))]:ckEl.f[+id.slice(2)])?.classList.add('want')}
  else if(s==='low')ckEl.y[0].classList.add('want');else if(s==='high')ckEl.y[87].classList.add('want');else if(s==='pads')ckEl.p.forEach(x=>x.classList.add('want'));else if(s==='knobs')ckEl.k[0].classList.add('want');else if(s==='faders')ckEl.f[0].classList.add('want')}
-const ORD=['first','second','third','fourth','fifth','sixth'];
+const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth'];
 function ckStep(i){
  clearTimeout(ck.tm);ck.i=i;ck.learn=null;ck.cc={};ck.pads=[];ck.ped=[];const s=CKS[i];if(!s)return ckEnd();
  $('#ck-n').textContent=`Step ${i+1} of ${CKS.length}`;ckNote('');ckBtn('','Skip this step');
@@ -44,9 +44,10 @@ function ckMsg(port,data){
  if(s==='knobs'||s==='faders'){if(k!==11||a===64)return;const id=key(c,a);(ck.cc[id]??=[]).push(v);ckMove(s==='knobs'?ckEl.k[0]:ckEl.f[0],v,ck.cc[id],s==='knobs');
   clearTimeout(ck.tm);ck.tm=setTimeout(()=>{const[id,vs]=most();if(vs.length<(s==='knobs'?8:3))return ckNote('A little further.');
    const a=+id.split(':')[1],ch=+id.split(':')[0];if(s==='knobs'){ck.r.rel=ck.rel=coding(vs)}
-   if(FACT[a]===(s==='knobs'?'k-tone':'f-0')){ck.known[s]=Object.fromEntries(Object.entries(FACT).filter(([,t])=>t[0]===s[0]).map(([n,t])=>[key(ch,n),t]));ck.r[s]=`factory layout, channel ${ch}`;(s==='knobs'?ckEl.k:ckEl.f).forEach(x=>x.classList.add('ok'));ckKeep();ckNext()}
+   /* any control of the factory layout will do, in case another one was touched first */
+   if(FACT[a]?.[0]===s[0]){ck.known[s]=Object.fromEntries(Object.entries(FACT).filter(([,t])=>t[0]===s[0]).map(([n,t])=>[key(ch,n),t]));ck.r[s]=`factory layout, channel ${ch}`;(s==='knobs'?ckEl.k:ckEl.f).forEach(x=>x.classList.add('ok'));ckKeep();ckNext()}
    else ckTeach(s)},450);return}
- if(s==='pedal'){if(k!==11||a!==64)return;ck.ped.push(v>=64);if(ck.ped.length===1)ckNote(ck.ped[0]?'Good. Now let it go.':'');if(ck.ped.length>1&&ck.ped.includes(true)&&ck.ped.includes(false)){ck.r.pedal=ck.ped[0]?'works':'works, but reversed';ckNext()}}
+ if(s==='pedal'){if(k!==11||a!==64)return;ck.ped.push(v>=64);if(ck.ped.length===1)ckNote(ck.ped[0]?'Good. Now let it go.':'');if(ck.ped.length>1&&ck.ped.includes(true)&&ck.ped.includes(false)){cfg.flip=!ck.ped[0];saveCfg();ck.r.pedal=cfg.flip?'works, reversed by the KeyLab and corrected here':'works';ckNext()}}
 }
 /* show and sound what was touched, without disturbing the scene behind */
 function drumOrKey(c,a,v){const p=cfg.pads[key(c,a)]??(c===10?((a-36)%12+12)%12:null);if(p!=null&&CKS[ck.i]==='pads'||c===10){kit(p??0,now(),v/127);flash(padCell(p??0))}else{synth(a,v/127,now(),'piano',.35);flash(ckEl.y[a-21])}}
@@ -56,7 +57,7 @@ function coding(vs){if(vs.length<6)return'';const same=vs.filter((v,i)=>i&&v===v
 const most=()=>Object.entries(ck.cc).sort((a,b)=>b[1].length-a[1].length)[0]||['',[]];
 /* anything but the factory layout is learned control by control */
 function ckTeach(kind){
- ck.learn={kind,i:0,got:{},items:kind==='pads'?PADS.map((_,i)=>i):kind==='knobs'?Object.keys(P).map(k=>'k-'+k):[0,1,2,3,4,5].map(i=>'f-'+i)};ck.cc={};
+ ck.learn={kind,i:0,got:{},items:kind==='pads'?PADS.map((_,i)=>i):kind==='knobs'?Object.keys(P).map(k=>'k-'+k):FV.map((_,i)=>'f-'+i)};ck.cc={};
  if(kind!=='pads')ck.wait=now()+.3;ckLearnAsk('This is not the factory layout, so show me each one once.')}
 function ckLearnAsk(note=''){const L=ck.learn;if(L.i>=L.items.length)return ckLearned();const x=L.items[L.i];
  ckAsk(L.kind==='pads'?`Hit the pad you want for ${PADS[x].toLowerCase()}.`:L.kind==='knobs'?`Turn the ${ORD[L.i]} knob from the left, about half a turn.`:`Move the ${ORD[L.i]} fader from the left.`);$('#ck-n').textContent=`Step ${ck.i+1} of ${CKS.length}, ${L.i+1} of ${L.items.length}`;ckNote(note);ckBtn('Skip the rest','Skip this one');ckWant()}
@@ -78,10 +79,10 @@ function ckAdvice(){const r=ck.r,o=[];
  if(r.shift)o.push('The keyboard is still shifted. Press Oct− and Oct+ together, and Transp− and Transp+ together.');
  if(r.soft!=null&&r.loud!=null&&r.loud-r.soft<25)o.push('Soft and loud came out nearly the same. On the KeyLab, open Settings and check that the keyboard’s velocity curve is not Fixed.');
  if(/share|controls/.test(r.pads||'')||!r.pads&&Object.keys(ck.other).length)o.push(`The pads are not ready yet. ${USER} Then run this check again.`);
- if(r.pedal==='works, but reversed')o.push('The pedal works backwards. Switch the KeyLab off and on without touching the pedal.');return o}
+ return o}
 function ckEnd(){
  ck.i=CKS.length;const r=ck.r,adv=ckAdvice(),miss=['low','high','soft','loud','pads','knobs','faders'].filter(k=>r[k]==null),ua=navigator.userAgent.match(/(Edg|Chrome)\/(\d+)/);ckWant();
- $('#ck-n').textContent='Finished';ckAsk(adv.length?'Nearly there.':miss.length?'What you tested works.':'Your KeyLab is ready.');ckNote(adv.join(' ')||(miss.length?'You skipped some steps. You can run the check again at any time.':'Everything you touched reached the app, and the settings are saved.'));
+ $('#ck-n').textContent='Finished';ckAsk(adv.length?'Nearly there.':miss.length?'What you tested works.':'Your KeyLab is ready.');ckNote(adv.join(' ')||(cfg.flip&&r.pedal?'Your pedal arrives reversed, so the app now turns it round. Other programs will still hear it backwards. To cure that, press Settings on the KeyLab, open Pedals, then Pedal Calibration, and run this check again.':'')||(miss.length?'You skipped some steps. You can run the check again at any time.':'Everything you touched reached the app, and the settings are saved.'));
  const rep=[`Piano Play ${VERSION}, ${ua?(ua[1]==='Edg'?'Edge ':'Chrome ')+ua[2]:'other browser'}, ${/Mac/.test(navigator.userAgent)?'Mac':'not a Mac'}`,`Listening to: ${inPorts[0]?.name||'nothing'}${r.moved?' (switched during the check)':''}`,`All ports: ${midi?[...midi.inputs.values()].filter(p=>!isLoop(p)).map(p=>p.name).join(', '):'none'}`,
   `Keys: ${nn(r.low)} to ${nn(r.high)}, channel ${r.keyCh||'?'}${r.shift?`, shifted by ${r.shift}`:''}`,`Strength: soft ${r.soft??'not tested'}, loud ${r.loud??'not tested'}`,`Pads: ${r.pads||'not tested'}`,`Knobs: ${r.knobs||'not tested'}${r.rel?`, sending steps (${r.rel})`:''}`,`Faders: ${r.faders||'not tested'}`,`Pedal: ${r.pedal||'not tested'}`,`Timing: ${Math.round(cfg.lag*1000)} ms, with Studio sound ${Math.round(cfg.lagS*1000)} ms`,...Object.entries(ck.other).map(([n,k])=>`Also received ${k} messages on: ${n}`)].join('\n');
  $('#ck-rep').value=rep;$('#ck-rep').hidden=false;$('#ck-map').hidden=true;ckBtn('Copy the report','Check again')}
@@ -108,8 +109,8 @@ function cleanEv(e){if(!isObj(e)||!whole(e.s,0,191)||!fin(e.d,0,192))return null
 const cleanLayers=(a,len)=>(Array.isArray(a)?a:[]).slice(0,6).filter(l=>isObj(l)&&Array.isArray(l.ev)).map((l,i)=>({name:typeof l.name==='string'?l.name.slice(0,40):'Loop '+(i+1),v:fin(l.v,0,1)?l.v:.8,...(l.mute===true?{mute:true}:{}),ev:l.ev.slice(0,3000).map(cleanEv).filter(e=>e&&e.s<len)}));
 function cleanSettings(o){
  const r={},put=(k,ok)=>{if(ok(o[k]))r[k]=o[k]},titles=[...SONGS,...BUILD].map(s=>s.t);
- put('bpm',v=>fin(v,50,180));put('len',v=>LENS.includes(v));for(const k of['studio','fwd','clock','real'])put(k,v=>typeof v==='boolean');for(const k of['out','input'])put(k,v=>typeof v==='string'&&v.length<120);
- for(const k of['chKeys','chDrums'])put(k,v=>whole(v,1,16));put('chL',v=>Array.isArray(v)&&v.length===6&&v.every(x=>whole(x,1,16)));put('rel',v=>['','main','alt1','alt2'].includes(v));put('backed',v=>fin(v,0,1e14));for(const k of['lag','lagS'])put(k,v=>fin(v,-.1,.5));put('koi',v=>whole(v,0,LV.length-1));put('best',v=>whole(v,0,1e6));put('match',v=>whole(v,0,MR.length-1));put('done',v=>Array.isArray(v)&&v.length<30&&v.every(x=>x==null||typeof x==='boolean'));
+ put('bpm',v=>fin(v,50,180));put('len',v=>LENS.includes(v));for(const k of['studio','fwd','clock','real','flip'])put(k,v=>typeof v==='boolean');for(const k of['out','input'])put(k,v=>typeof v==='string'&&v.length<120);
+ for(const k of['chKeys','chDrums'])put(k,v=>whole(v,1,16));put('chL',v=>Array.isArray(v)&&v.length===6&&v.every(x=>whole(x,1,16)));put('rel',v=>['','main','alt1','alt2'].includes(v));put('backed',v=>fin(v,0,1e14));for(const k of['lag','lagS'])put(k,v=>fin(v,-.1,.5));put('wide',v=>whole(v,0,2));put('koi',v=>whole(v,0,LV.length-1));put('best',v=>whole(v,0,1e6));put('match',v=>whole(v,0,MR.length-1));put('done',v=>Array.isArray(v)&&v.length<30&&v.every(x=>x==null||typeof x==='boolean'));
  r.pads=pick_(o.pads,(k,v)=>/^\d{1,2}:\d{1,3}$/.test(k)&&whole(v,0,11));r.cc=pick_(o.cc,(k,v)=>/^\d{1,2}:\d{1,3}$/.test(k)&&Object.values(FACT).includes(v));
  r.stat=Object.fromEntries(Object.entries(pick_(o.stat,(k,v)=>/^[tb]\d{2,3}[sf]?$/.test(k)&&isObj(v)&&whole(v.r,0,1e6)&&whole(v.m,0,1e6)&&fin(v.ms,0,1e5))).map(([k,v])=>[k,{r:v.r,m:v.m,ms:v.ms}]));
  r.songs=pick_(o.songs,(k,v)=>titles.includes(k)&&whole(v,0,1e6));r.build=pick_(o.build,(k,v)=>titles.includes(k)&&whole(v,0,4));

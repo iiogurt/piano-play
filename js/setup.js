@@ -31,7 +31,7 @@ $('#test').onclick=()=>{audio();if(!studio())return midiStatus('No destination y
 $('#panic').onclick=panic;
 $('#t-pads').onclick=()=>startTeach('pads');$('#t-ctl').onclick=()=>startTeach('ctl');
 $('#t-skip').onclick=()=>{if(teach){teach.i++;teachAsk()}};
-$('#t-reset').onclick=()=>{cfg.pads={};cfg.cc={};cfg.rel='';teach=null;saveCfg();teachSay('Forgotten. Pads, knobs and faders are back to the factory layout.')};
+$('#t-reset').onclick=()=>{cfg.pads={};cfg.cc={};cfg.rel='';cfg.flip=false;teach=null;saveCfg();teachSay('Forgotten. Pads, knobs and faders are back to the factory layout.')};
 addEventListener('pagehide',()=>{if(tr.on&&clocking())send([0xFC]);panic()});
 $('#ver').textContent='Version '+VERSION;
 setupLists();
